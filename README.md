@@ -11,5 +11,11 @@ for next-token prediction on a small-vocabulary dataset.
 - PyTorch
 - PennyLane
 
+## Repository structure
+- data/ – datasets
+- src/ – source code
+- notebooks/ – exploratory analysis
+- experiments/ – experiment outputs
+
 ## Status
 Project in progress.
