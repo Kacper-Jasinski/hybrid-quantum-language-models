@@ -212,3 +212,7 @@ __marimo__/
 
 # Training outputs
 experiments/
+
+# Temporary files
+data/raw
+data/processed
