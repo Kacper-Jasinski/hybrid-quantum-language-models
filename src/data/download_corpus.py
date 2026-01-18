@@ -1,36 +1,44 @@
-# Import libraries
 import requests
-from pathlib import Path
-
-# Define global variables
-ROOT = Path(__file__).resolve().parents[2]
-URL = 'https://wolnelektury.pl/media/book/txt/pan-tadeusz.txt'
-RAW_DIR = ROOT / 'data' / 'raw'
-RAW_PATH = RAW_DIR / 'corpus.txt'
+from constants import ENCODING, CORPUS_URL, CORPUS_RAW_DIR, CORPUS_RAW_PATH
 
 
 def main():
-    download_corpus()
+    download_corpus(CORPUS_URL, 
+                    CORPUS_RAW_DIR, 
+                    CORPUS_RAW_PATH, 
+                    ENCODING
+                    )
 
 
-# Function creating RAW_DIR directory and checks if RAW_PATH exists there, else it downloads the file from URL and writes to RAW_PATH
-def download_corpus():
+def download_corpus(url, dir, path, encoding):
+    """
+    Creates a directory and checks if path already exists there.
+    If yes prints informing message, else gets the text from given url.
+    Then creates a path and prints informing message.
+    
+    Parameters:
+        url (str): URL to resource containing .txt extension.
+        dir (pathlib.WindowsPath): Directory where the file will be saved.
+        path (pathlib.WindowsPath): Name of the file to be created.
+        encoding (str): Created file encoding.
+    
+    Returns:
+        None
+    """
 
-    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    dir.mkdir(parents=True, exist_ok=True)
 
-    if RAW_PATH.exists():
-        print(f'{RAW_PATH.name} already exists in {RAW_DIR.name} directory.')
+    if path.exists():
+        print(f'{path.name} already exists in {dir.name} directory.')
     else:
-        response = requests.get(URL)
+        response = requests.get(url)
         response.raise_for_status()
         text = response.text
 
-        with open(RAW_PATH, 'w', encoding='utf-8') as f:
+        with open(path, 'w', encoding=encoding) as f:
             f.write(text)
+        print(f'{path.name} downloaded successfully and saved in {path.name} directory.')
 
-        print(f'{RAW_PATH.name} downloaded successfully and saved in {RAW_DIR.name} directory.')
 
-
-# Run script if called from __main__
 if __name__ == '__main__':
     main()
