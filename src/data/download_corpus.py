@@ -1,11 +1,11 @@
 import requests
-from constants import ENCODING, CORPUS_URL, CORPUS_RAW_DIR, CORPUS_RAW_PATH
+from constants import ENCODING, CORPUS_URL, RAW_CORPUS_DIR, RAW_CORPUS_PATH
 
 
 def main():
     download_corpus(CORPUS_URL, 
-                    CORPUS_RAW_DIR, 
-                    CORPUS_RAW_PATH, 
+                    RAW_CORPUS_DIR, 
+                    RAW_CORPUS_PATH, 
                     ENCODING
                     )
 
@@ -29,15 +29,16 @@ def download_corpus(url, dir, path, encoding):
     dir.mkdir(parents=True, exist_ok=True)
 
     if path.exists():
-        print(f'{path.name} already exists in {dir.name} directory.')
-    else:
-        response = requests.get(url)
-        response.raise_for_status()
-        text = response.text
+        print(f'{path.name} already exists in {dir} directory.')
 
-        with open(path, 'w', encoding=encoding) as f:
-            f.write(text)
-        print(f'{path.name} downloaded successfully and saved in {path.name} directory.')
+    response = requests.get(url)
+    response.raise_for_status()
+    text = response.text
+
+    with open(path, 'w', encoding=encoding) as f:
+        f.write(text)
+
+    print(f'{path.name} downloaded successfully and saved in {dir} directory.')
 
 
 if __name__ == '__main__':

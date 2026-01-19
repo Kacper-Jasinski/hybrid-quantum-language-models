@@ -1,8 +1,8 @@
-from constants import ENCODING, PROCESSED_CORPUS_DIR, PROCESSED_CORPUS_PATH
+from constants import ENCODING, RAW_CORPUS_PATH, PROCESSED_CORPUS_DIR, PROCESSED_CORPUS_PATH
 
 
 def main():
-    text = load_text(PROCESSED_CORPUS_PATH, 
+    text = load_text(RAW_CORPUS_PATH, 
                      ENCODING
                      )
     save_text(PROCESSED_CORPUS_DIR, 
@@ -27,15 +27,15 @@ def load_text(path, encoding):
         str
     """
 
-    if path.exists():
-        with open(path, 'r', encoding=encoding) as f:
-            text = f.read()
-
-        text.replace('\r\n', '\n').replace('\r', '\n')
-        print(f'{path.name} successfully loaded.')
-        return text
-    else:
+    if not path.exists():
         raise FileNotFoundError('Raw corpus not found. Try running download_corpus.py first.')
+    
+    with open(path, 'r', encoding=encoding) as f:
+        text = f.read()
+    text.replace('\r\n', '\n').replace('\r', '\n')
+    print(f'{path.name} successfully loaded.')
+    return text
+
 
 
 # Function creating PROCESSED_DIR directory and writing text to PROCESSED_PATH
@@ -58,7 +58,8 @@ def save_text(dir, path, text, encoding):
 
     with open(path, 'w', encoding=encoding) as f:
         f.write(text)
-    print(f'{path.name} saved in {dir.name} directory.')
+
+    print(f'{path.name} saved in {dir} directory.')
 
 
 if __name__ == '__main__':
