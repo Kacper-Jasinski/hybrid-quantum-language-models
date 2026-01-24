@@ -12,7 +12,7 @@ for next-token prediction on a small-vocabulary dataset.
 - PennyLane
 
 ## Project structure
-The project follows a modular pipeline-oriented structure
+The project follows a modular, pipeline-oriented structure:
 ```text
 hybrid-quantum-language-models/
 ├── src/
@@ -25,11 +25,14 @@ hybrid-quantum-language-models/
 │           ├── corpus.py
 │           ├── dataset.py
 │           └── dataloader.py
+│
 ├── tests/
 │   ├── test_corpus.py
 │   ├── test_dataset.py
 │   └── test_dataloader.py
+│
 └── pyproject.toml
+```
 
 ## Status
 Data Pipeline
