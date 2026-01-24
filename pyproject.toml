@@ -3,12 +3,27 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
+authors = [{name = "Kacper Jasiński", email = "kacper.pawel.jasinski@gmail.com"}]
 name = "hybrid-quantum-language-models"
-version = "0.2.0"
+version = "0.3.0"
 description = "Hybrid quantum-classical vs classical models for character-level next-token prediction."
+readme = "README.md"
 requires-python = ">=3.9"
+keywords = ["Machine Learning", "ML", "Quantum Machine Learning", "QML", "Natural Language Processing", "NLP", "Next-token prediction"]
 
 dependencies = [
+    "requests",
+    "numpy",
     "torch",
-    "pytest"
+    "pytest",
 ]
+
+[project.scripts]
+download-corpus = "hqml.data.download:main"
+transform-corpus = "hqml.data.transform:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -11,11 +11,23 @@ for next-token prediction on a small-vocabulary dataset.
 - PyTorch
 - PennyLane
 
-## Repository structure
-- data/ – datasets
-- src/ – source code
-- notebooks/ – exploratory analysis
-- experiments/ – experiment outputs
+## Project structure
+hybrid-quantum-language-models/
+├── src/
+│   └── hqml/
+│       ├── config/
+│       │   └── constants.py
+│       └── data/
+│           ├── download.py
+│           ├── transform.py
+│           ├── corpus.py
+│           ├── dataset.py
+│           └── dataloader.py
+├── tests/
+│   ├── test_corpus.py
+│   ├── test_dataset.py
+│   └── test_dataloader.py
+└── pyproject.toml
 
 ## Status
-Project in progress.
+Data Pipeline
