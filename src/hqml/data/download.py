@@ -1,3 +1,4 @@
+# hybrid-quantum-language-models\hqml\data\download.py
 import requests
 from pathlib import Path
 from hqml.config.constants import ENCODING, CORPUS_URL, RAW_CORPUS_DIR, RAW_CORPUS_PATH
@@ -11,13 +12,9 @@ def download_corpus(
     url: str = CORPUS_URL, 
     file_dir: Path = RAW_CORPUS_DIR, 
     file_path: Path = RAW_CORPUS_PATH, 
-    encoding: str = ENCODING
+    encoding: str = ENCODING    # Used in file saving only
 ) -> None:
-    """
-    Creates a directory and checks if file_path already exists there.
-    If yes prints informing message, else gets the text from given url.
-    Then creates a file_path and prints informing message.
-    """
+    """Downloads a raw text corpus from a URL and saves it locally if not already present."""
 
     file_dir.mkdir(parents=True, exist_ok=True)
 
