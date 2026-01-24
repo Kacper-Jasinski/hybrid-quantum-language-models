@@ -12,6 +12,8 @@ for next-token prediction on a small-vocabulary dataset.
 - PennyLane
 
 ## Project structure
+The project follows a modular pipeline-oriented structure
+```text
 hybrid-quantum-language-models/
 ├── src/
 │   └── hqml/
