@@ -19,17 +19,21 @@ hybrid-quantum-language-models/
 │   └── hqml/
 │       ├── config/
 │       │   └── constants.py
-│       └── data/
-│           ├── download.py
-│           ├── transform.py
-│           ├── corpus.py
-│           ├── dataset.py
-│           └── dataloader.py
+│       ├── data/
+│       │   ├── download.py
+│       │   ├── transform.py
+│       │   ├── corpus.py
+│       │   ├── dataset.py
+│       │   └── dataloader.py
+│       └── models/
+│           └── classical/
+│               └── lstm.py
 │
 ├── tests/
 │   ├── test_corpus.py
 │   ├── test_dataset.py
-│   └── test_dataloader.py
+│   ├── test_dataloader.py
+│   └── test_lstm.py
 │
 └── pyproject.toml
 ```

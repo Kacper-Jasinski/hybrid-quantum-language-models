@@ -5,6 +5,7 @@ import torch
 from hqml.models.classical.lstm import CharLSTM
 
 def test_lstm_output_shape():
+    """Forward pass must return logits of shape (batch_size, block_size, vocab_size)."""
     vocab_size = 10
     block_size = 4
     batch_size = 2
@@ -19,6 +20,7 @@ def test_lstm_output_shape():
 
 
 def test_lstm_deterministic_eval_mode():
+    """Model in eval mode must produce identical outputs for the same input."""
     vocab_size = 15
 
     model = CharLSTM(vocab_size=vocab_size)
@@ -34,6 +36,7 @@ def test_lstm_deterministic_eval_mode():
 
 
 def test_lstm_backward_pass():
+    """All model parameters must receive gradients after a backward pass."""
     vocab_size = 20
 
     model = CharLSTM(vocab_size=vocab_size)

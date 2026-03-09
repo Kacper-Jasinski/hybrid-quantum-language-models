@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 authors = [{name = "Kacper Jasiński", email = "kacper.pawel.jasinski@gmail.com"}]
 name = "hybrid-quantum-language-models"
-version = "0.3.0"
+version = "0.4.0"
 description = "Hybrid quantum-classical vs classical models for character-level next-token prediction."
 readme = "README.md"
 requires-python = ">=3.9"
@@ -15,12 +15,7 @@ dependencies = [
     "requests",
     "numpy",
     "torch",
-    "pytest",
 ]
-
-[project.scripts]
-download-corpus = "hqml.data.download:main"
-transform-corpus = "hqml.data.transform:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
