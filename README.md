@@ -19,24 +19,32 @@ hybrid-quantum-language-models/
 │   └── hqml/
 │       ├── config/
 │       │   └── constants.py
+│       │
 │       ├── data/
 │       │   ├── download.py
 │       │   ├── transform.py
 │       │   ├── corpus.py
 │       │   ├── dataset.py
 │       │   └── dataloader.py
-│       └── models/
-│           └── classical/
-│               └── lstm.py
+│       │
+│       ├── models/
+│       │   └── classical/
+│       │       └── lstm.py
+│       │
+│       └── training/
+│           ├── train_lstm.py
+│           └── trainer.py
 │
 ├── tests/
 │   ├── test_corpus.py
 │   ├── test_dataset.py
 │   ├── test_dataloader.py
-│   └── test_lstm.py
+│   ├── test_lstm.py
+│   ├── test_train_lstm.py
+│   └── test_dataloader.py
 │
 └── pyproject.toml
 ```
 
 ## Status
-Data Pipeline
+LSTM baseline model and training
