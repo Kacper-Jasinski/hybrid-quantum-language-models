@@ -1,9 +1,11 @@
+# hybrid-quantum-language-models/tests/test_dataset.py
+
 import torch
 from hqml.data.dataset import TextDataset
 
 
 def test_dataset_next_token_shift():
-    """Correctly shifts subsequent token."""
+    """Target sequence must be the input sequence shifted by one position to the right."""
     data = torch.tensor([1, 2, 3, 4, 5])
     dataset = TextDataset(data=data, block_size=3)
 
@@ -13,7 +15,7 @@ def test_dataset_next_token_shift():
 
 
 def test_dataset_length():
-    """Correctly returns length of Dataset."""
+    """Dataset length must equal len(data) - block_size."""
     data = torch.arange(10)
     block_size = 4
     dataset = TextDataset(data, block_size)
@@ -22,7 +24,7 @@ def test_dataset_length():
 
 
 def test_dataset_deterministic():
-    """Dataset is deterministic."""
+    """Indexing the same dataset twice must return identical (x, y) samples."""
     data = torch.arange(20)
     ds1 = TextDataset(data, block_size=5)
     ds2 = TextDataset(data, block_size=5)

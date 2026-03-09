@@ -1,10 +1,12 @@
+# hybrid-quantum-language-models/tests/test_dataloader.py
+
 import torch
 from hqml.data.dataset import TextDataset
 from hqml.data.dataloader import build_dataloader
 
 
 def test_dataloader_batch_shapes():
-    """"""
+    """Each batch must contain input and target tensors of shape (batch_size, block_size)."""
     data = torch.arange(50)
     dataset = TextDataset(data, block_size=4)
 
@@ -21,6 +23,7 @@ def test_dataloader_batch_shapes():
 
 
 def test_dataloader_no_shuffle_deterministic():
+    """Two dataloaders with shuffle=False must yield identical batches in the same order."""
     data = torch.arange(50)
     dataset = TextDataset(data, block_size=4)
 

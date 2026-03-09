@@ -1,4 +1,5 @@
 # hybrid-quantum-language-models/tests/test_corpus.py
+
 import torch
 import pytest
 from hqml.data.corpus import TextCorpus
@@ -6,7 +7,7 @@ from hqml.config.constants import ENCODING
 
 
 def test_corpus_handles_polish_characters(tmp_path):
-    """Corpus preserves polish characters."""
+    """Corpus must preserve Polish characters in the vocabulary when normalize=False."""
     text = 'Zażółć gęślą jaźń' * 3
     file_path = tmp_path / 'text.txt'
     file_path.write_text(text, encoding=ENCODING)
@@ -21,7 +22,7 @@ def test_corpus_handles_polish_characters(tmp_path):
 
 
 def test_corpus_normalization_removes_polish_diacritics(tmp_path):
-    """Normalization removes diacritics."""
+    """Normalization must remove all Polish diacritics from the vocabulary."""
     text = 'Zażółć gęślą jaźń'
     file_path = tmp_path / 'text.txt'
     file_path.write_text(text, encoding=ENCODING)
@@ -36,7 +37,7 @@ def test_corpus_normalization_removes_polish_diacritics(tmp_path):
 
 
 def test_corpus_encoding_deterministic(tmp_path):
-    """Encoding is deterministic."""
+    """Encoding the same text twice must produce identical token sequences."""
     text = 'abcabcabc'
     file_path = tmp_path / 'text.txt'
     file_path.write_text(text, encoding=ENCODING)
@@ -48,7 +49,7 @@ def test_corpus_encoding_deterministic(tmp_path):
 
 
 def test_corpus_split_sizes(tmp_path):
-    """Splits corpus to correct sizes."""
+    """split() must produce train, val, and test sets of the correct sizes."""
     text = 'abcdefghijklmnopqrstuvwxyz'
     file_path = tmp_path / 'text.txt'
     file_path.write_text(text, encoding=ENCODING)
@@ -64,7 +65,7 @@ def test_corpus_split_sizes(tmp_path):
 
 
 def test_corpus_invalid_split_ratios_raise(tmp_path):
-    """Invalid split raises error."""
+    """split() must raise AssertionError when train and val ratios sum to more than 1."""
     text = 'abc'
     file_path = tmp_path / 'text.txt'
     file_path.write_text(text, encoding=ENCODING)
