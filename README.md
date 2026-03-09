@@ -1,6 +1,6 @@
 # Hybrid Quantum-Classical Language Models
 
-Master’s thesis project by Kacper Jasiński, Warsaw Schoool of Economics.
+Master's thesis project by Kacper Jasiński, Warsaw School of Economics.
 
 ## Objective
 Comparison of a classical and a hybrid quantum-classical model
@@ -33,7 +33,8 @@ hybrid-quantum-language-models/
 │       │
 │       └── training/
 │           ├── train_lstm.py
-│           └── trainer.py
+│           ├── trainer.py
+│           └── evaluator.py
 │
 ├── tests/
 │   ├── test_corpus.py
@@ -41,10 +42,11 @@ hybrid-quantum-language-models/
 │   ├── test_dataloader.py
 │   ├── test_lstm.py
 │   ├── test_train_lstm.py
-│   └── test_dataloader.py
+│   ├── test_trainer.py
+│   └── test_evaluator.py
 │
 └── pyproject.toml
 ```
 
 ## Status
-LSTM baseline model and training
+LSTM baseline model, training loop, and evaluation complete.
