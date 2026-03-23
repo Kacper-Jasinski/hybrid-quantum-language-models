@@ -28,8 +28,11 @@ hybrid-quantum-language-models/
 │       │   └── dataloader.py
 │       │
 │       ├── models/
-│       │   └── classical/
-│       │       └── lstm.py
+│       │   ├─ classical/
+│       │   │   └── lstm.py
+│       │   │
+│       │   └── quantum/
+│       │       └── quantum_layer.py
 │       │
 │       └── training/
 │           ├── train_lstm.py
@@ -49,4 +52,4 @@ hybrid-quantum-language-models/
 ```
 
 ## Status
-LSTM baseline model, training loop, and evaluation complete.
+Quantum layer introduced.
