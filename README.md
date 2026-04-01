@@ -38,7 +38,8 @@ hybrid-quantum-language-models/
 │       └── training/
 │           ├── train_lstm.py
 │           ├── trainer.py
-│           └── evaluator.py
+│           ├── evaluator.py
+│           └── train_hybrid_lstm.py
 │
 ├── tests/
 │   ├── test_corpus.py
@@ -48,7 +49,8 @@ hybrid-quantum-language-models/
 │   ├── test_train_lstm.py
 │   ├── test_trainer.py
 │   ├── test_evaluator.py
-│   └── test_hybrid_lstm.py
+│   ├── test_hybrid_lstm.py
+│   └── test_train_hybrid_lstm.py
 │
 └── pyproject.toml
 ```

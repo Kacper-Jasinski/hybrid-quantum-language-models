@@ -3,7 +3,7 @@
 from unittest.mock import patch, MagicMock
 
 from hqml.training.train_lstm import main
-from hqml.config.constants import EPOCHS, LEARNING_RATE
+from hqml.config.constants import EPOCHS
 
 
 def make_mock_corpus():
