@@ -1,7 +1,6 @@
 # hybrid-quantum-language-models/tests/test_lstm.py
 
 import torch
-
 from hqml.models.classical.lstm import CharLSTM
 
 def test_lstm_output_shape():

@@ -37,5 +37,5 @@ EPOCHS = 10
 LEARNING_RATE = 3e-4
 
 # quantum model
-N_QUBITS = EMBEDDING_DIM // 16
-N_LAYERS_QUANTUM = 2             
+NUM_QUBITS = EMBEDDING_DIM // 16
+NUM_LAYERS_QUANTUM = 2             

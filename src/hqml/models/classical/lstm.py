@@ -6,7 +6,20 @@ import torch.nn as nn
 
 class CharLSTM(nn.Module):
     """
-    
+    Long Short-Term Memory character-level language model for next-token prediction.
+
+    Architecture:
+        Embedding(vocab_size, embedding_dim)
+        -> LSTM(embedding_dim, hidden_dim)
+        -> Linear(hidden_dim, vocab_size)
+
+    Args:
+        vocab_size (int): Size of vocabulary.
+        embedding_dim (int): Number of embedding dimensions.
+        hidden_dim (int): Number of hidden layer dimensions.
+        num_layers (int): Number of stacked LSTM layers.
+        dropout (float): Dropout probability applied between LSTM layers,
+            only active when num_layers > 1.
     """
 
     def __init__(
@@ -17,7 +30,7 @@ class CharLSTM(nn.Module):
         num_layers: int = NUM_LAYERS,
         dropout: float = DROPOUT
     ) -> None:
-        super(CharLSTM, self).__init__()
+        super().__init__()
 
         self.vocab_size = vocab_size
         self.embedding_dim = embedding_dim
@@ -43,7 +56,17 @@ class CharLSTM(nn.Module):
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-            
+        """
+        Embeds token indices into dense vectors, processes the sequence
+        through stacked LSTM layers, and projects each timestep to vocab logits.
+        
+        Args:
+            x (torch.Tensor): Integer token indices (B, T),
+                where B is batch size and T is sequence length.
+
+        Returns:
+            logits (torch.Tensor): Unnormalized log-probabilities (B, T, vocab_size).
+        """
         x = self.embedding(x)
         x, _ = self.lstm(x)
         logits = self.fc(x)

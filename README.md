@@ -28,11 +28,12 @@ hybrid-quantum-language-models/
 │       │   └── dataloader.py
 │       │
 │       ├── models/
-│       │   ├─ classical/
+│       │   ├── classical/
 │       │   │   └── lstm.py
 │       │   │
 │       │   └── quantum/
-│       │       └── quantum_layer.py
+│       │       ├── quantum_layer.py
+│       │       └── hybrid_lstm.py
 │       │
 │       └── training/
 │           ├── train_lstm.py
@@ -46,10 +47,11 @@ hybrid-quantum-language-models/
 │   ├── test_lstm.py
 │   ├── test_train_lstm.py
 │   ├── test_trainer.py
-│   └── test_evaluator.py
+│   ├── test_evaluator.py
+│   └── test_hybrid_lstm.py
 │
 └── pyproject.toml
 ```
 
 ## Status
-Quantum layer introduced.
+Classical LSTM baseline and hybrid quantum-classical model complete, both with full test coverage.
