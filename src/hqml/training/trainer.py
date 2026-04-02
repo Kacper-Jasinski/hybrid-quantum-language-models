@@ -26,31 +26,38 @@ class Trainer:
         train_loader: DataLoader,
         val_loader: DataLoader,
         optimizer: torch.optim.Optimizer,
-        device: str = 'cpu'
+        device: str = 'cpu',
+        track_gradients: bool = False
     ) -> None:
         """
         Moves the model to specified device.
         Stores dataloaders and optimizer.
         Creates a cross entropy loss criterion.
+        If track_gradients=True, collects L2 gradient norms for quantum parameters 
+            after each backward pass.
         """
 
         self.model = model.to(device)
-
         self.train_loader = train_loader
         self.val_loader = val_loader
-
         self.optimizer = optimizer
         self.device = device
+        self.track_gradients = track_gradients
         self.criterion = nn.CrossEntropyLoss()
 
 
-    def train_epoch(self) -> float:
+    def train_epoch(self) -> tuple[float, dict]:
         """Performs one full training pass over the training dataset."""
 
         # Set the model to the train mode and initialize total_loss
         self.model.train()
         total_loss = 0
 
+        batch_grads = {}
+        if self.track_gradients:
+            for name, param in self.model.named_parameters():
+                if "quantum" in name or "qlayer" in name:
+                    batch_grads[name] = []
 
         for x, y in self.train_loader:
             
@@ -74,10 +81,14 @@ class Trainer:
             loss = self.criterion(logits, y)
             loss.backward()
             self.optimizer.step()
+            if self.track_gradients:
+                for name, param in self.model.named_parameters():
+                    if ("quantum" in name or "qlayer" in name) and param.grad is not None:
+                        batch_grads[name].append(param.grad.norm().item())
 
             total_loss += loss.item()
 
-        return total_loss / len(self.train_loader)
+        return total_loss / len(self.train_loader), batch_grads
     
 
     def validate_epoch(self) -> float:
@@ -127,16 +138,19 @@ class Trainer:
                 - "train_loss": list of per-epoch training losses.
                 - "val_loss": list of per-epoch validation losses.
                 - "epoch_times": list of per-epoch wall-clock times in seconds.
+                - "grad_norms": dict mapping quantum parameter names to per-epoch mean
+                    L2 gradient norms. Empty dict if track_gradients=False.
         """
 
         train_losses = []
         val_losses = []
         epoch_times = []
+        grad_norms = {}
 
         for epoch in range(epochs):
 
             start = time.time()
-            train_loss = self.train_epoch()
+            train_loss, batch_grads = self.train_epoch()
             val_loss = self.validate_epoch()
             elapsed = time.time() - start
 
@@ -144,9 +158,19 @@ class Trainer:
             val_losses.append(val_loss)
             epoch_times.append(elapsed)
 
+            for name, norms in batch_grads.items():
+                if name not in grad_norms:
+                    grad_norms[name] = []
+                grad_norms[name].append(float(torch.tensor(norms).mean()))
+
             print(f'Epoch: {epoch+1:03d}')
             print(f'Train Loss: {train_loss:.4f}')
             print(f'Validate Loss: {val_loss:.4f}')
 
-        return {"train_loss": train_losses, "val_loss": val_losses, "epoch_times": epoch_times}
+        return {
+            "train_loss": train_losses, 
+            "val_loss": val_losses, 
+            "epoch_times": epoch_times,
+            "grad_norms": grad_norms
+            }
 

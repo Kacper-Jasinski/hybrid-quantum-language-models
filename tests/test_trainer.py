@@ -19,6 +19,17 @@ class TinyModel(nn.Module):
         return self.fc(self.embed(x))
 
 
+class TinyQuantumModel(nn.Module):
+    """Minimal sequence model with a 'quantum'-named layer for gradient tracking tests."""
+    def __init__(self, vocab_size=5):
+        super().__init__()
+        self.embed = nn.Embedding(vocab_size, 8)
+        self.quantum_fc = nn.Linear(8, vocab_size)
+
+    def forward(self, x):
+        return self.quantum_fc(self.embed(x))
+
+
 def make_loader(vocab_size=5, block_size=4, batch_size=2, n_samples=8):
     x = torch.randint(0, vocab_size, (n_samples, block_size))
     y = torch.randint(0, vocab_size, (n_samples, block_size))
@@ -33,10 +44,21 @@ def make_trainer(vocab_size=5):
     return Trainer(model, train_loader, val_loader, optimizer, device='cpu')
 
 
+def make_quantum_trainer():
+    """Returns a Trainer with a model that has a 'quantum' named parameter."""
+
+    model = TinyQuantumModel()
+    optimizer = torch.optim.SGD(model.parameters(), lr=0.01)
+    train_loader = make_loader()
+    val_loader = make_loader()
+    return Trainer(model, train_loader, val_loader, optimizer,
+                   device='cpu', track_gradients=True)
+
+
 def test_train_epoch_returns_float():
     """train_epoch() must return a Python float (the average loss over all batches)."""
     trainer = make_trainer()
-    loss = trainer.train_epoch()
+    loss, _ = trainer.train_epoch()
     assert isinstance(loss, float)
 
 
@@ -50,7 +72,7 @@ def test_validate_epoch_returns_float():
 def test_train_epoch_loss_is_positive():
     """Cross-entropy loss is always strictly positive."""
     trainer = make_trainer()
-    loss = trainer.train_epoch()
+    loss, _ = trainer.train_epoch()
     assert loss > 0
 
 
@@ -111,7 +133,7 @@ def test_train_returns_history_dict():
     trainer = make_trainer()
     history = trainer.train(epochs=2)
     assert isinstance(history, dict)
-    assert set(history.keys()) == {"train_loss", "val_loss", "epoch_times"}
+    assert set(history.keys()) == {"train_loss", "val_loss", "epoch_times", "grad_norms"}
     assert len(history["train_loss"]) == 2
     assert len(history["val_loss"]) == 2
     assert len(history["epoch_times"]) == 2
@@ -122,3 +144,21 @@ def test_train_epoch_times_are_positive():
     trainer = make_trainer()
     history = trainer.train(epochs=1)
     assert history["epoch_times"][0] > 0
+
+
+def test_train_grad_norms_empty_by_default():
+    """train() must return empty grad_norms when track_gradients=False."""
+    trainer = make_trainer()
+    history = trainer.train(epochs=1)
+    assert history["grad_norms"] == {}
+
+
+def test_train_grad_norms_tracked_for_quantum_params():
+    """train() must return one norm per epoch per quantum parameter when track_gradients=True."""
+    trainer = make_quantum_trainer()
+    history = trainer.train(epochs=2)
+    assert len(history["grad_norms"]) > 0
+    for name, norms in history["grad_norms"].items():
+        assert "quantum" in name or "qlayer" in name
+        assert len(norms) == 2
+        assert all(isinstance(n, float) for n in norms)

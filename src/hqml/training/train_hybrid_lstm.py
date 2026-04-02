@@ -78,7 +78,8 @@ def main():
             train_loader,
             val_loader,
             optimizer,
-            device
+            device,
+            track_gradients=True
         )
 
         # Train the model
