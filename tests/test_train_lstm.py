@@ -13,6 +13,7 @@ def make_mock_corpus():
     mock_corpus.split.return_value = {
         'train': list(range(10)) * 20,
         'val': list(range(10)) * 5,
+        'test': list(range(10)) * 5,
     }
     return mock_corpus
 
@@ -26,7 +27,9 @@ def test_main_calls_trainer_train_with_correct_epochs():
          patch('hqml.training.train_lstm.TextDataset'), \
          patch('hqml.training.train_lstm.build_dataloader'), \
          patch('hqml.training.train_lstm.CharLSTM'), \
+         patch('hqml.training.train_lstm.Evaluator'), \
          patch('hqml.training.train_lstm.torch'), \
+         patch('hqml.training.train_lstm.json'), \
          patch('hqml.training.train_lstm.Trainer', return_value=mock_trainer):
 
         main()
@@ -49,7 +52,9 @@ def test_main_creates_trainer_with_model_and_loaders():
          patch('hqml.training.train_lstm.TextDataset'), \
          patch('hqml.training.train_lstm.build_dataloader', side_effect=fake_build_dataloader), \
          patch('hqml.training.train_lstm.CharLSTM', return_value=mock_model), \
+         patch('hqml.training.train_lstm.Evaluator'), \
          patch('hqml.training.train_lstm.torch'), \
+         patch('hqml.training.train_lstm.json'), \
          patch('hqml.training.train_lstm.Trainer', return_value=mock_trainer) as MockTrainer:
 
         main()
@@ -70,7 +75,9 @@ def test_main_uses_corpus_vocab_size_for_model():
     with patch('hqml.training.train_lstm.TextCorpus', return_value=mock_corpus), \
          patch('hqml.training.train_lstm.TextDataset'), \
          patch('hqml.training.train_lstm.build_dataloader'), \
+         patch('hqml.training.train_lstm.Evaluator'), \
          patch('hqml.training.train_lstm.torch'), \
+         patch('hqml.training.train_lstm.json'), \
          patch('hqml.training.train_lstm.Trainer', return_value=mock_trainer), \
          patch('hqml.training.train_lstm.CharLSTM') as MockLSTM:
 

@@ -1,14 +1,17 @@
 # hybrid-quantum-language-models\src\hqml\training\train_hybrid_lstm.py
 
 import torch
+import json
+from pathlib import Path
 
 from hqml.data.corpus import TextCorpus
 from hqml.data.dataset import TextDataset
 from hqml.data.dataloader import build_dataloader
 from hqml.models.quantum.hybrid_lstm import HybridCharLSTM
 from hqml.training.trainer import Trainer
+from hqml.training.evaluator import Evaluator
 
-from hqml.config.constants import PROCESSED_CORPUS_PATH, BLOCK_SIZE, BATCH_SIZE, LEARNING_RATE, EPOCHS
+from hqml.config.constants import PROCESSED_CORPUS_PATH, BLOCK_SIZE, BATCH_SIZE, LEARNING_RATE, EPOCHS, TRAIN_SIZE, VAL_SIZE
 
 def main():
     """
@@ -20,6 +23,8 @@ def main():
     6. Create Adam optimizer.
     7. Wrap everything into Trainer.
     8. Train model for EPOCHS.
+    9. Evaluate model with test metrics.
+    10. Save results in experiments/ directory.
     """
 
     # Prefer GPU over CPU
@@ -28,12 +33,14 @@ def main():
 
     # Load corpus and extract ids for splitting
     corpus = TextCorpus(PROCESSED_CORPUS_PATH)
-    splits = corpus.split()
+    splits = corpus.split(train_ratio=TRAIN_SIZE, val_ratio=VAL_SIZE)
     train_ids = splits['train']
     val_ids = splits['val']
+    test_ids = splits["test"]
 
     train_dataset = TextDataset(train_ids, BLOCK_SIZE)
     val_dataset = TextDataset(val_ids, BLOCK_SIZE)
+    test_dataset = TextDataset(test_ids, BLOCK_SIZE)
 
     train_loader = build_dataloader(
         train_dataset,
@@ -43,6 +50,12 @@ def main():
 
     val_loader = build_dataloader(
         val_dataset,
+        BATCH_SIZE,
+        shuffle=False
+    )
+
+    test_loader = build_dataloader(
+        test_dataset,
         BATCH_SIZE,
         shuffle=False
     )
@@ -66,7 +79,22 @@ def main():
     )
 
     # Train the model
-    trainer.train(EPOCHS)
+    history = trainer.train(EPOCHS)
+
+    evaluator = Evaluator(
+        model,
+        test_loader,
+        device
+    )
+
+    test_metrics = evaluator.evaluate_full()
+    print(test_metrics)
+
+    results = {"history": history, "test_metrics": test_metrics}
+
+    Path("experiments").mkdir(exist_ok=True)
+    with open("experiments/hybrid_lstm_results.json", "w") as f:
+        json.dump(results, f, indent=2)
 
 
 if __name__ == '__main__':

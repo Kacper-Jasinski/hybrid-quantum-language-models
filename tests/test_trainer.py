@@ -104,3 +104,21 @@ def test_train_prints_epoch_losses(capsys):
     assert 'Epoch: 002' in captured.out
     assert 'Train Loss' in captured.out
     assert 'Validate Loss' in captured.out
+
+
+def test_train_returns_history_dict():
+    """train() must return a dict with train_loss, val_loss, epoch_times lists."""
+    trainer = make_trainer()
+    history = trainer.train(epochs=2)
+    assert isinstance(history, dict)
+    assert set(history.keys()) == {"train_loss", "val_loss", "epoch_times"}
+    assert len(history["train_loss"]) == 2
+    assert len(history["val_loss"]) == 2
+    assert len(history["epoch_times"]) == 2
+
+
+def test_train_epoch_times_are_positive():
+    """Each epoch wall-clock time must be strictly positive."""
+    trainer = make_trainer()
+    history = trainer.train(epochs=1)
+    assert history["epoch_times"][0] > 0

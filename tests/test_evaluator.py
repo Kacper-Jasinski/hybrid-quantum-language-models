@@ -89,3 +89,26 @@ def test_weights_unchanged_after_evaluate():
     params_after = list(evaluator.model.parameters())
     unchanged = all(torch.equal(b, a) for b, a in zip(params_before, params_after))
     assert unchanged
+
+
+def test_top_k_accuracy_returns_float():
+    """top_k_accuracy() must return a float in range[0, 1]"""
+    evaluator = make_evaluator()
+    acc = evaluator.top_k_accuracy(1)
+    assert isinstance(acc, float)
+    assert 0.0 <= acc <= 1.0
+
+
+def test_top_5_accuracy_gte_top_1_accuracy():
+    """top_k_accuracy(5) must always be greater or equal to top_k_accuracy(1)."""
+    evaluator = make_evaluator()
+    acc1 = evaluator.top_k_accuracy(1)
+    acc5 = evaluator.top_k_accuracy(5)
+    assert acc5 >= acc1
+
+
+def test_evaluate_full_returns_correct_keys():
+    """evaluate_full() must return a dict with the avg_loss, perplexity, top1_acc, top5_acc keys."""
+    evaluator = make_evaluator()
+    result = evaluator.evaluate_full()
+    assert set(result.keys()) == {"avg_loss", "perplexity", "top1_acc", "top5_acc"}

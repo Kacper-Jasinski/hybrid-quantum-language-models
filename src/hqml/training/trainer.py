@@ -1,5 +1,6 @@
 # hybrid-quantum-language-models\src\hqml\training\trainer.py
 
+import time
 import torch
 from torch import nn
 from torch.utils.data import DataLoader
@@ -112,19 +113,40 @@ class Trainer:
         return total_loss / len(self.val_loader)
     
 
-    def train(self, epochs: int) -> None:
+    def train(self, epochs: int) -> dict:
         """
         Trains the model for specified number of epochs.
-        Prints losses for train and validation datasets
+        Prints losses for train and validation datasets.
+        Calculates time of each epoch training.
+
+        Args:
+            epochs (int): Number of epochs for training.
+
+        Returns:
+            dict: Training history with keys:
+                - "train_loss": list of per-epoch training losses.
+                - "val_loss": list of per-epoch validation losses.
+                - "epoch_times": list of per-epoch wall-clock times in seconds.
         """
+
+        train_losses = []
+        val_losses = []
+        epoch_times = []
 
         for epoch in range(epochs):
 
+            start = time.time()
             train_loss = self.train_epoch()
             val_loss = self.validate_epoch()
+            elapsed = time.time() - start
+
+            train_losses.append(train_loss)
+            val_losses.append(val_loss)
+            epoch_times.append(elapsed)
 
             print(f'Epoch: {epoch+1:03d}')
             print(f'Train Loss: {train_loss:.4f}')
             print(f'Validate Loss: {val_loss:.4f}')
 
+        return {"train_loss": train_losses, "val_loss": val_losses, "epoch_times": epoch_times}
 
