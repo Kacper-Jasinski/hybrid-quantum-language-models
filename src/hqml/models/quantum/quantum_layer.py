@@ -6,14 +6,19 @@ import torch.nn as nn
 from hqml.config.constants import NUM_QUBITS, NUM_LAYERS_QUANTUM
 
 
-def _build_circuit(num_qubits: int) -> qml.QNode:
+def _build_circuit(num_qubits: int, encoding_type: str = "angle") -> qml.QNode:
     """Build a variational quantum circuit as a PennyLane QNode."""
 
     dev = qml.device("default.qubit", wires=num_qubits)
 
     @qml.qnode(dev, interface="torch")
     def circuit(inputs: torch.Tensor, weights: torch.Tensor) -> list:
-        qml.AngleEmbedding(inputs, wires=range(num_qubits), rotation="Y")
+        if encoding_type == "angle":
+            qml.AngleEmbedding(inputs, wires=range(num_qubits), rotation="Y")
+        elif encoding_type == "amplitude":
+            qml.AmplitudeEmbedding(inputs, wires=range(num_qubits), normalize=True)
+        else:
+            raise ValueError(f"Unknown encoding_type: '{encoding_type}'. Use 'angle' or 'amplitude'.")
         qml.BasicEntanglerLayers(weights, wires=range(num_qubits))
         return [qml.expval(qml.PauliZ(i)) for i in range(num_qubits)]
 
@@ -29,14 +34,23 @@ class QuantumLayer(nn.Module):
     Args:
         num_qubits (int): Number of qubits in a quantum layer.
         num_layers (int): Number of stacked quantum layers.
+        encoding_type (str): Quantum encoding strategy.
+            - "angle":     uses AngleEmbedding     (input size = num_qubits), 
+            - "amplitude": uses AmplitudeEmbedding (input size = 2^num_qubits). 
+            Defaults to "angle".
     """
 
-    def __init__(self, num_qubits: int = NUM_QUBITS, num_layers: int = NUM_LAYERS_QUANTUM) -> None:
+    def __init__(
+            self, 
+            num_qubits: int = NUM_QUBITS, 
+            num_layers: int = NUM_LAYERS_QUANTUM,
+            encoding_type: str = "angle") -> None:
         super().__init__()
         self.num_qubits = num_qubits
         self.num_layers = num_layers
+        self.encoding_type = encoding_type
 
-        circuit = _build_circuit(num_qubits)
+        circuit = _build_circuit(num_qubits, encoding_type)
         weight_shapes = {"weights": (num_layers, num_qubits)}
         self.qlayer = qml.qnn.TorchLayer(circuit, weight_shapes)
 
@@ -47,10 +61,11 @@ class QuantumLayer(nn.Module):
         PennyLane TorchLayer, then restores the original shape.
 
         Args:
-            x (torch.Tensor): Continuous-valued input of shape (B, T, num_qubits),
-                where B is batch size, T is sequence length, and num_qubits is
-                the number of qubits. Values should be in range [0, pi] to serve
-                as valid RY rotation angles.
+             x (torch.Tensor): Continuous-valued input. Shape depends on encoding_type:
+                - "angle":     (B, T, num_qubits)
+                - "amplitude": (B, T, 2^num_qubits),
+                where B is batch size, T is sequence length, and num_qubits is the number of qubits.
+                Values for "angle" encoding should be in range [0, pi].
         
         Returns:
             out (torch.Tensor): Pauli-Z expectation values of shape (B, T, num_qubits),
@@ -60,4 +75,4 @@ class QuantumLayer(nn.Module):
         B, T, Q = x.shape
         x_flat = x.reshape(B * T, Q)
         out = self.qlayer(x_flat)
-        return out.reshape(B, T, Q)
+        return out.reshape(B, T, self.num_qubits)

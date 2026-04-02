@@ -1,6 +1,6 @@
 # hybrid-quantum-language-models/tests/test_train_hybrid_lstm.py
 
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch, MagicMock, call
 
 from hqml.training.train_hybrid_lstm import main
 from hqml.config.constants import EPOCHS
@@ -34,7 +34,8 @@ def test_main_calls_trainer_train_with_correct_epochs():
 
         main()
 
-    mock_trainer.train.assert_called_once_with(EPOCHS)
+    assert mock_trainer.train.call_count == 2
+    mock_trainer.train.assert_any_call(EPOCHS)
 
 
 def test_main_creates_trainer_with_model_and_loaders():
@@ -83,4 +84,5 @@ def test_main_uses_corpus_vocab_size_for_model():
 
         main()
 
-    MockLSTM.assert_called_once_with(mock_corpus.vocab_size)
+    MockLSTM.assert_any_call(mock_corpus.vocab_size, encoding_type="angle")
+    MockLSTM.assert_any_call(mock_corpus.vocab_size, encoding_type="amplitude")

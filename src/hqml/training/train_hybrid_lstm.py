@@ -19,12 +19,12 @@ def main():
     2. Load processed text and split it.
     3. Create datasets of fixed-length sequences.
     4. Create dataloaders.
-    5. Build hybrid quantum-classical LSTM model.
-    6. Create Adam optimizer.
-    7. Wrap everything into Trainer.
-    8. Train model for EPOCHS.
-    9. Evaluate model with test metrics.
-    10. Save results in experiments/ directory.
+    5. For each encoding type (angle, amplitude):
+        - Build hybrid quantum-classical LSTM model.
+        - Create Adam optimizer.
+        - Wrap into Trainer and train for EPOCHS.
+        - Evaluate on test set.
+        - Save results to experiments/.
     """
 
     # Prefer GPU over CPU
@@ -61,40 +61,43 @@ def main():
     )
 
     vocab_size = corpus.vocab_size
-
-    # Create model and optimizer
-    model = HybridCharLSTM(vocab_size)
-    optimizer = torch.optim.Adam(
-        model.parameters(),
-        lr=LEARNING_RATE
-    )
-
-    # Create trainer
-    trainer = Trainer(
-        model,
-        train_loader,
-        val_loader,
-        optimizer,
-        device
-    )
-
-    # Train the model
-    history = trainer.train(EPOCHS)
-
-    evaluator = Evaluator(
-        model,
-        test_loader,
-        device
-    )
-
-    test_metrics = evaluator.evaluate_full()
-    print(test_metrics)
-
-    results = {"history": history, "test_metrics": test_metrics}
-
     Path("experiments").mkdir(exist_ok=True)
-    with open("experiments/hybrid_lstm_results.json", "w") as f:
-        json.dump(results, f, indent=2)
+
+    for encoding_type in ["angle", "amplitude"]:
+
+        # Create model and optimizer
+        model = HybridCharLSTM(vocab_size, encoding_type=encoding_type)
+        optimizer = torch.optim.Adam(
+            model.parameters(),
+            lr=LEARNING_RATE
+        )
+
+        # Create trainer
+        trainer = Trainer(
+            model,
+            train_loader,
+            val_loader,
+            optimizer,
+            device
+        )
+
+        # Train the model
+        history = trainer.train(EPOCHS)
+
+        # Evaluate the model
+        evaluator = Evaluator(
+            model,
+            test_loader,
+            device
+        )
+
+        test_metrics = evaluator.evaluate_full()
+        print(f"[{encoding_type}] {test_metrics}")
+
+        # Save results in .json format
+        results = {"history": history, "test_metrics": test_metrics}
+        with open(f"experiments/hybrid_lstm_{encoding_type}_results.json", "w") as f:
+            json.dump(results, f, indent=2)
 
 
 if __name__ == '__main__':

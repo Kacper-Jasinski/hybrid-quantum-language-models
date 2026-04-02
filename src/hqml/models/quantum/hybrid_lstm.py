@@ -13,8 +13,8 @@ class HybridCharLSTM(nn.Module):
     Architecture:
         Embedding(vocab_size, embedding_dim)
         -> LSTM(embedding_dim, hidden_dim)
-        -> Linear(hidden_dim, num_qubits)
-        -> QuantumLayer(num_qubits)
+        -> Linear(hidden_dim, num_qubits / 2**num_qubits)
+        -> QuantumLayer(num_qubits, encoding_type)
         -> Linear(num_qubits, vocab_size)
 
     Args:
@@ -27,6 +27,10 @@ class HybridCharLSTM(nn.Module):
         num_qubits (int): Number of qubits in the circuit (= width of the quantum layer).
         num_layers_quantum (int): Number of variational layers inside the quantum
             (controls its expressiveness).
+        encoding_type (str): Quantum encoding strategy.
+            - "angle":     uses AngleEmbedding     (input size = num_qubits), 
+            - "amplitude": uses AmplitudeEmbedding (input size = 2^num_qubits). 
+            Defaults to "angle".
     """
 
     def __init__(
@@ -37,7 +41,8 @@ class HybridCharLSTM(nn.Module):
         num_layers: int = NUM_LAYERS,
         num_qubits: int = NUM_QUBITS,
         num_layers_quantum: int = NUM_LAYERS_QUANTUM,
-        dropout: float = DROPOUT
+        dropout: float = DROPOUT,
+        encoding_type: str = "angle"
         ) -> None:
         super().__init__()
 
@@ -45,6 +50,7 @@ class HybridCharLSTM(nn.Module):
         self.embedding_dim = embedding_dim
         self.hidden_dim = hidden_dim
         self.num_layers = num_layers
+        self.encoding_type = encoding_type
 
         self.embedding = nn.Embedding(
             num_embeddings=vocab_size,
@@ -61,12 +67,13 @@ class HybridCharLSTM(nn.Module):
 
         self.pre_quantum = nn.Linear(
             in_features=hidden_dim,
-            out_features=num_qubits
+            out_features=2**num_qubits if self.encoding_type == "amplitude" else num_qubits
         )
 
         self.quantum = QuantumLayer(
             num_qubits=num_qubits,
-            num_layers=num_layers_quantum
+            num_layers=num_layers_quantum,
+            encoding_type=encoding_type
         )
 
         self.fc = nn.Linear(
@@ -79,9 +86,11 @@ class HybridCharLSTM(nn.Module):
         Runs the hybrid forward pass through six stages:
         1. Embedding: maps integer token indices to dense vectors.
         2. LSTM: processes the full sequence, capturing temporal dependencies.
-        3. Bottleneck: compresses each hidden state from hidden_dim to num_qubits
-            via a linear projection, matching the quantum circuit input width.
-        4. Angle scaling: applies tanh(x) * pi to map activations into (-pi, pi),
+        3. Bottleneck: Depending on encoding_type compresses each hidden state
+            from hidden_dim via a linear projection, matching the quantum circuit input width.
+            - "angle":     projects hidden_dim to num_qubits
+            - "amplitude": projects hidden_dim to 2**num_qubits
+        4. If encoding_type=="angle": applies tanh(x) * pi to map activations into (-pi, pi),
             producing valid RY rotation angles for AngleEmbedding.
         5. Quantum circuit: encodes each token vector into qubit rotations, applies
             entangling variational layers, and reads out Pauli-Z expectation values.
@@ -98,7 +107,8 @@ class HybridCharLSTM(nn.Module):
         x = self.embedding(x)
         x, _ = self.lstm(x)
         x = self.pre_quantum(x)
-        x = torch.tanh(x) * torch.pi
+        if self.encoding_type == "angle":
+            x = torch.tanh(x) * torch.pi
         x = self.quantum(x)
         logits = self.fc(x)
 
