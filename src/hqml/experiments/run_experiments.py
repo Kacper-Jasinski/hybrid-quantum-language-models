@@ -1,0 +1,151 @@
+# hybrid-quantum-language-models-src/hqml/experiments/run_experiments.py
+
+import json
+import random
+import dataclasses
+import numpy as np
+import torch
+from pathlib import Path
+
+from hqml.config.constants import PROCESSED_CORPUS_PATH, TRAIN_SIZE, VAL_SIZE
+from hqml.config.experiment_config import ExperimentConfig
+from hqml.data.corpus import TextCorpus
+from hqml.data.dataset import TextDataset
+from hqml.data.dataloader import build_dataloader
+from hqml.models.classical.lstm import CharLSTM
+from hqml.models.quantum.hybrid_lstm import HybridCharLSTM
+from hqml.training.trainer import Trainer
+from hqml.training.evaluator import Evaluator
+
+
+def run_single_experiment(
+        config: ExperimentConfig, 
+        corpus: TextCorpus
+    ) -> dict:
+    """
+    Python, NumPy, PyTorch CPU, and PyTorch CUDA have separate random number generators.
+    To ensure reproducibility, need to set the seed for all of them.
+    """
+
+    random.seed(config.seed)
+    np.random.seed(config.seed)
+    torch.manual_seed(config.seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(config.seed)
+
+
+    # Prefer GPU over CPU
+    device = 'cuda' if torch.cuda.is_available() else 'cpu'
+
+    # Load corpus and extract ids for splitting
+
+    splits = corpus.split(train_ratio=TRAIN_SIZE, val_ratio=VAL_SIZE)
+    train_ids = splits['train']
+    val_ids = splits['val']
+    test_ids = splits['test']
+
+    train_dataset = TextDataset(train_ids, config.block_size)
+    val_dataset = TextDataset(val_ids, config.block_size)
+    test_dataset = TextDataset(test_ids, config.block_size)
+
+    train_loader = build_dataloader(
+        train_dataset,
+        config.batch_size,
+        shuffle=True)
+    
+    val_loader = build_dataloader(
+        val_dataset, 
+        config.batch_size, 
+        shuffle=False)
+    
+    test_loader = build_dataloader(
+        test_dataset, 
+        config.batch_size, 
+        shuffle=False)
+
+    vocab_size = corpus.vocab_size
+
+    if config.model_type == "classical":
+        model = CharLSTM(
+            vocab_size=vocab_size,
+            embedding_dim=config.embedding_dim,
+            hidden_dim=config.hidden_dim,
+            num_layers=config.num_layers_classical,
+        )
+    elif config.model_type == "hybrid":
+        model = HybridCharLSTM(
+            vocab_size=vocab_size,
+            embedding_dim=config.embedding_dim,
+            hidden_dim=config.hidden_dim,
+            num_layers=config.num_layers_classical,
+            encoding_type=config.encoding_type,
+            num_qubits=config.num_qubits,
+            num_layers_quantum=config.num_layers_quantum,
+        )
+    optimizer = torch.optim.Adam(
+        model.parameters(), 
+        lr=config.learning_rate)
+    
+    trainer = Trainer(
+        model, 
+        train_loader, 
+        val_loader, 
+        optimizer, 
+        device,
+        track_gradients=(config.model_type == "hybrid"))
+    
+    history = trainer.train(config.epochs)
+
+    evaluator = Evaluator(model, test_loader, device)
+    test_metrics = evaluator.evaluate_full()
+
+    return {
+        "config": dataclasses.asdict(config),
+        "history": history,
+        "test_metrics": test_metrics
+    }
+
+
+# Define a list of experiment configurations to run
+configs = []
+
+# Classical baseline - 5 seeds
+for seed in [42, 21, 4, 1999, 2026]:
+    configs.append(ExperimentConfig(
+        run_id=f"classical_seed_{seed}",
+        model_type="classical",
+        seed=seed
+    ))
+
+# Hybrid models - 5 seeds, 2 encodings, 2 qubits, 3 layers
+for encoding in ["angle", "amplitude"]:
+    for num_qubits in [4, 8]:
+        for num_layers_quantum in [1, 2, 4]:
+            for seed in [42, 21, 4, 1999, 2026]:
+                configs.append(ExperimentConfig(
+                    run_id=f"hybrid_{encoding}_q{num_qubits}_l{num_layers_quantum}_seed{seed}",
+                    model_type="hybrid",
+                    encoding_type=encoding,
+                    num_qubits=num_qubits,
+                    num_layers_quantum=num_layers_quantum,
+                    seed=seed
+                ))
+
+
+def main():
+    corpus = TextCorpus(PROCESSED_CORPUS_PATH)   # load once
+    Path("experiments/results").mkdir(parents=True, exist_ok=True)
+
+    for i, config in enumerate(configs):
+        print(f"[{i+1}/{len(configs)}] Running: {config.run_id}")
+    try:
+        results = run_single_experiment(config, corpus)
+        with open(f"experiments/results/{config.run_id}.json", "w") as f:
+            json.dump(results, f, indent=2)
+        print(f"  Saved: experiments/results/{config.run_id}.json")
+    except Exception as e:
+        print(f"  FAILED: {e}")
+
+
+if __name__ == "__main__":
+    main()
