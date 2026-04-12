@@ -44,8 +44,11 @@ hybrid-quantum-language-models/
 │       │   ├── train_lstm.py         — classical LSTM training script
 │       │   └── train_hybrid_lstm.py  — hybrid model training script
 │       │
-│       └── analysis/
-│           └── circuit_analysis.py  — expressibility and entanglement capability metrics
+│       ├── analysis/
+│       │   └── circuit_analysis.py  — expressibility and entanglement capability metrics
+│       │
+│       └── experiments/
+│           └── run_experiments.py   — 65-config experiment grid (classical vs hybrid)
 │
 ├── tests/
 │   ├── test_corpus.py
@@ -103,12 +106,39 @@ QUANTUM_DEVICE = "lightning.qubit"  # change to "lightning.gpu" on Linux with cu
 
 > **Note:** `lightning.gpu` and the statevector-based circuit analysis metrics (`expressibility`, `entanglement_capability`) require quantum simulation and are not compatible with real quantum hardware. Real hardware support for the training pipeline is possible via PennyLane device plugins (e.g. `pennylane-qiskit` for IBM Quantum).
 
+## Running experiments
+
+The full experiment grid (65 configurations) is defined in `src/hqml/experiments/run_experiments.py`. It compares classical LSTM against hybrid LSTM+PQC across encoding types, circuit depths, qubit counts, and 5 random seeds.
+
+```bash
+python src/hqml/experiments/run_experiments.py
+```
+
+Results are saved to `experiments/results/<run_id>.json` as each run completes. Each file contains the full config, training history, and test metrics.
+
+For a quick single-run test:
+
+```bash
+python -c "
+from hqml.data.corpus import TextCorpus
+from hqml.config.constants import PROCESSED_CORPUS_PATH
+from hqml.config.experiment_config import ExperimentConfig
+from hqml.experiments.run_experiments import run_single_experiment
+
+corpus = TextCorpus(PROCESSED_CORPUS_PATH)
+config = ExperimentConfig(run_id='test', model_type='classical', seed=42, epochs=1)
+results = run_single_experiment(config, corpus)
+print(results['test_metrics'])
+"
+```
+
 ## Status
 
-All implementation tasks complete:
+All implementation tasks complete — ready for experiments:
 
 - Classical LSTM baseline with full training pipeline
 - Hybrid LSTM+PQC with angle and amplitude encoding
 - Gradient variance tracking for barren plateau analysis
 - Circuit analysis: expressibility (Sim et al. 2019) and entanglement capability (Meyer-Wallach measure)
 - Full test coverage across all modules
+- Experiment runner with 65-config grid (5 seeds × classical + hybrid variants)
