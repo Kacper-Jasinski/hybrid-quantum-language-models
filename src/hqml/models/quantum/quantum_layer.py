@@ -6,10 +6,10 @@ import torch.nn as nn
 from hqml.config.constants import ENCODING_TYPE, NUM_QUBITS, NUM_LAYERS_QUANTUM, QUANTUM_DEVICE
 
 
-def _build_circuit(num_qubits: int, encoding_type: str, device: str) -> qml.QNode:
+def _build_circuit(num_qubits: int, encoding_type: str, quantum_device: str) -> qml.QNode:
     """Build a variational quantum circuit as a PennyLane QNode."""
 
-    dev = qml.device(device, wires=num_qubits)
+    dev = qml.device(quantum_device, wires=num_qubits)
 
     @qml.qnode(dev, interface="torch")
     def circuit(inputs: torch.Tensor, weights: torch.Tensor) -> list:

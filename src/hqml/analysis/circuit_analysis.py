@@ -5,8 +5,8 @@ import numpy as np
 from hqml.config.constants import QUANTUM_DEVICE, NUM_QUBITS, NUM_LAYERS_QUANTUM
 
 
-def _state_circuit(num_qubits: int, device: str) -> qml.QNode:
-    dev = qml.device(device, wires=num_qubits)
+def _state_circuit(num_qubits: int, quantum_device: str) -> qml.QNode:
+    dev = qml.device(quantum_device, wires=num_qubits)
 
     @qml.qnode(dev)
     def circuit(params: np.ndarray) -> np.ndarray:
@@ -19,7 +19,7 @@ def _state_circuit(num_qubits: int, device: str) -> qml.QNode:
 def expressibility(
         num_qubits: int = NUM_QUBITS, 
         num_layers: int = NUM_LAYERS_QUANTUM,
-        device: str = QUANTUM_DEVICE,
+        quantum_device: str = QUANTUM_DEVICE,
         num_samples: int = 1000, 
         num_bins: int = 75
     ) -> float:
@@ -46,7 +46,7 @@ def expressibility(
     """
 
     # Build the quantum circuit and sample random states
-    qc = _state_circuit(num_qubits, device)
+    qc = _state_circuit(num_qubits, quantum_device)
     fidelities = []
 
     for _ in range(num_samples):
@@ -81,7 +81,7 @@ def expressibility(
 def entanglement_capability(
         num_qubits: int = NUM_QUBITS, 
         num_layers: int = NUM_LAYERS_QUANTUM,
-        device: str = QUANTUM_DEVICE,
+        quantum_device: str = QUANTUM_DEVICE,
         num_samples: int = 1000
     ) -> float:
     """
@@ -105,7 +105,7 @@ def entanglement_capability(
     """
 
     # Build the quantum circuit and sample random states
-    qc = _state_circuit(num_qubits, device)
+    qc = _state_circuit(num_qubits, quantum_device)
     mw_entanglement = 0.0
 
     for _ in range(num_samples):
