@@ -38,7 +38,7 @@ class QuantumLayer(nn.Module):
             - "angle":     uses AngleEmbedding     (input size = num_qubits), 
             - "amplitude": uses AmplitudeEmbedding (input size = 2^num_qubits). 
             Defaults to "angle".
-        device (str): PennyLane device to run the quantum circuit on. Defaults to "lightning.qubit".
+        quantum_device (str): PennyLane device to run the quantum circuit on. Defaults to "lightning.qubit".
     """
 
     def __init__(
@@ -46,15 +46,15 @@ class QuantumLayer(nn.Module):
             num_qubits: int = NUM_QUBITS, 
             num_layers: int = NUM_LAYERS_QUANTUM,
             encoding_type: str = ENCODING_TYPE,
-            device: str = QUANTUM_DEVICE
+            quantum_device: str = QUANTUM_DEVICE
         ) -> None:
         super().__init__()
         self.num_qubits = num_qubits
         self.num_layers = num_layers
         self.encoding_type = encoding_type
-        self.device = device
+        self.quantum_device = quantum_device
 
-        circuit = _build_circuit(num_qubits, encoding_type, device)
+        circuit = _build_circuit(num_qubits, encoding_type, quantum_device)
         weight_shapes = {"weights": (num_layers, num_qubits)}
         self.qlayer = qml.qnn.TorchLayer(circuit, weight_shapes)
 
