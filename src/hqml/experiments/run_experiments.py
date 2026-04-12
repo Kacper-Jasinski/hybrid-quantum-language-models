@@ -3,6 +3,7 @@
 import json
 import random
 import dataclasses
+from hqml.analysis.circuit_analysis import entanglement_capability, expressibility
 import numpy as np
 import torch
 from pathlib import Path
@@ -82,6 +83,20 @@ def run_single_experiment(
             num_qubits=config.num_qubits,
             num_layers_quantum=config.num_layers_quantum,
         )
+
+    circuit_metrics = {}
+    if config.model_type == "hybrid":
+        circuit_metrics = {
+            "expressibility": expressibility(
+                num_qubits=config.num_qubits,
+                num_layers=config.num_layers_quantum
+            ),
+            "entanglement_capability": entanglement_capability(
+                num_qubits=config.num_qubits,
+                num_layers=config.num_layers_quantum
+            )
+        }
+    
     optimizer = torch.optim.Adam(
         model.parameters(), 
         lr=config.learning_rate)
@@ -102,7 +117,9 @@ def run_single_experiment(
     return {
         "config": dataclasses.asdict(config),
         "history": history,
-        "test_metrics": test_metrics
+        "circuit_metrics": circuit_metrics,
+        "test_metrics": test_metrics,
+        "num_parameters": sum(p.numel() for p in model.parameters())
     }
 
 
@@ -133,18 +150,19 @@ for encoding in ["angle", "amplitude"]:
 
 
 def main():
-    corpus = TextCorpus(PROCESSED_CORPUS_PATH)   # load once
+    corpus = TextCorpus(PROCESSED_CORPUS_PATH)
+    print(f"Vocab size: {corpus.vocab_size}")
     Path("experiments/results").mkdir(parents=True, exist_ok=True)
 
     for i, config in enumerate(configs):
         print(f"[{i+1}/{len(configs)}] Running: {config.run_id}")
-    try:
-        results = run_single_experiment(config, corpus)
-        with open(f"experiments/results/{config.run_id}.json", "w") as f:
-            json.dump(results, f, indent=2)
-        print(f"  Saved: experiments/results/{config.run_id}.json")
-    except Exception as e:
-        print(f"  FAILED: {e}")
+        try:
+            results = run_single_experiment(config, corpus)
+            with open(f"experiments/results/{config.run_id}.json", "w") as f:
+                json.dump(results, f, indent=2)
+            print(f"  Saved: experiments/results/{config.run_id}.json")
+        except Exception as e:
+            print(f"  FAILED: {e}")
 
 
 if __name__ == "__main__":
