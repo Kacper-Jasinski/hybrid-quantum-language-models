@@ -3,7 +3,6 @@
 import json
 import random
 import dataclasses
-from hqml.analysis.circuit_analysis import entanglement_capability, expressibility
 import numpy as np
 import torch
 from pathlib import Path
@@ -12,16 +11,18 @@ from hqml.config.constants import PROCESSED_CORPUS_PATH, TRAIN_SIZE, VAL_SIZE
 from hqml.config.experiment_config import ExperimentConfig
 from hqml.data.corpus import TextCorpus
 from hqml.data.dataset import TextDataset
-from hqml.data.dataloader import build_dataloader
 from hqml.models.classical.lstm import CharLSTM
 from hqml.models.quantum.hybrid_lstm import HybridCharLSTM
 from hqml.training.trainer import Trainer
 from hqml.training.evaluator import Evaluator
+from hqml.data.dataloader import build_dataloader
+from hqml.analysis.circuit_analysis import expressibility, entanglement_capability
 
 
 def run_single_experiment(
-        config: ExperimentConfig, 
-        corpus: TextCorpus
+        config: ExperimentConfig,
+        corpus: TextCorpus,
+        circuit_metrics_cache: dict
     ) -> dict:
     """
     Python, NumPy, PyTorch CPU, and PyTorch CUDA have separate random number generators.
@@ -86,16 +87,8 @@ def run_single_experiment(
 
     circuit_metrics = {}
     if config.model_type == "hybrid":
-        circuit_metrics = {
-            "expressibility": expressibility(
-                num_qubits=config.num_qubits,
-                num_layers=config.num_layers_quantum
-            ),
-            "entanglement_capability": entanglement_capability(
-                num_qubits=config.num_qubits,
-                num_layers=config.num_layers_quantum
-            )
-        }
+        cache_key = (config.num_qubits, config.num_layers_quantum)
+        circuit_metrics = circuit_metrics_cache[cache_key]
     
     optimizer = torch.optim.Adam(
         model.parameters(), 
@@ -150,17 +143,35 @@ for encoding in ["angle", "amplitude"]:
 
 
 def main():
+
     corpus = TextCorpus(PROCESSED_CORPUS_PATH)
     print(f"Vocab size: {corpus.vocab_size}")
     Path("experiments/results").mkdir(parents=True, exist_ok=True)
 
+    # Pre-compute circuit metrics once per unique architecture (not once per seed)
+    print("Pre-computing circuit metrics...")
+    circuit_metrics_cache = {}
+    for num_qubits in [4, 8]:
+        for num_layers_quantum in [1, 2, 4]:
+            key = (num_qubits, num_layers_quantum)
+            print(f"  Circuit: {num_qubits} qubits, {num_layers_quantum} layers")
+            circuit_metrics_cache[key] = {
+                "expressibility": expressibility(num_qubits=num_qubits, num_layers=num_layers_quantum),
+                "entanglement_capability": entanglement_capability(num_qubits=num_qubits, num_layers=num_layers_quantum)
+            }
+    print("Circuit metrics done.")
+
     for i, config in enumerate(configs):
+        result_path = Path(f"experiments/results/{config.run_id}.json")
+        if result_path.exists():
+            print(f"[{i+1}/{len(configs)}] Skipping (already done): {config.run_id}")
+            continue
         print(f"[{i+1}/{len(configs)}] Running: {config.run_id}")
         try:
-            results = run_single_experiment(config, corpus)
-            with open(f"experiments/results/{config.run_id}.json", "w") as f:
+            results = run_single_experiment(config, corpus, circuit_metrics_cache)
+            with open(result_path, "w") as f:
                 json.dump(results, f, indent=2)
-            print(f"  Saved: experiments/results/{config.run_id}.json")
+            print(f"  Saved: {result_path}")
         except Exception as e:
             print(f"  FAILED: {e}")
 
