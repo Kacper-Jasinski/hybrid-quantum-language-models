@@ -210,8 +210,8 @@ __marimo__/
 *.pt
 *.pth
 
-# Training outputs
-experiments/
+# Training outputs (runtime results — not source code)
+/experiments/
 
 # Temporary files
 data/raw
