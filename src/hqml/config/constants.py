@@ -4,26 +4,26 @@ from pathlib import Path
 # paths
 ROOT = Path(__file__).resolve().parents[3]
 SRC_PATH = ROOT / "src"
-RAW_CORPUS_DIR = ROOT / 'data' / 'raw'
-RAW_CORPUS_PATH = RAW_CORPUS_DIR / 'corpus.txt'
-PROCESSED_CORPUS_DIR = ROOT / 'data' / 'processed'
-PROCESSED_CORPUS_PATH = PROCESSED_CORPUS_DIR / 'corpus.txt'
+RAW_CORPUS_DIR = ROOT / "data" / "raw"
+RAW_CORPUS_PATH = RAW_CORPUS_DIR / "corpus.txt"
+PROCESSED_CORPUS_DIR = ROOT / "data" / "processed"
+PROCESSED_CORPUS_PATH = PROCESSED_CORPUS_DIR / "corpus.txt"
 
 # data
-ENCODING = 'utf-8'
+ENCODING = "utf-8"
 TRAIN_SIZE = 0.8
 VAL_SIZE = 0.1
 
 # corpus
-CORPUS_URL = 'https://wolnelektury.pl/media/book/txt/pan-tadeusz.txt'
+CORPUS_URL = "https://wolnelektury.pl/media/book/txt/pan-tadeusz.txt"
 
 # normalization
 EXPLICIT_REPLACEMENTS = {
-    'ł': 'l',
-    'Ł': 'L',
-    'ß': 'ss',
-    'ø': 'o',
-    'Ø': 'O',
+    "ł": "l",
+    "Ł": "L",
+    "ß": "ss",
+    "ø": "o",
+    "Ø": "O",
 }
 
 # model
@@ -38,4 +38,11 @@ LEARNING_RATE = 3e-4
 
 # quantum model
 NUM_QUBITS = EMBEDDING_DIM // 16
-NUM_LAYERS_QUANTUM = 2             
+NUM_LAYERS_QUANTUM = 2
+
+# Quantum simulation backend.
+# "lightning.qubit" — fast CPU simulation, no extra install needed (default)
+# "lightning.gpu"   — GPU simulation, Linux only, requires: pip install custatevec-cu12
+QUANTUM_DEVICE = "lightning.qubit"
+
+ENCODING_TYPE = "angle"

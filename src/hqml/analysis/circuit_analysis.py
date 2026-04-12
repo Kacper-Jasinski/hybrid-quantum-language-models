@@ -2,10 +2,11 @@
 
 import pennylane as qml
 import numpy as np
+from hqml.config.constants import QUANTUM_DEVICE
 
 
-def _state_circuit(num_qubits):
-    dev = qml.device("default.qubit", wires=num_qubits)
+def _state_circuit(num_qubits: int, device: str) -> qml.QNode:
+    dev = qml.device(device, wires=num_qubits)
 
     @qml.qnode(dev)
     def circuit(params: np.ndarray) -> np.ndarray:
@@ -17,7 +18,8 @@ def _state_circuit(num_qubits):
 
 def expressibility(
         num_qubits: int, 
-        num_layers: int, 
+        num_layers: int,
+        device: str = QUANTUM_DEVICE,
         num_samples: int = 1000, 
         num_bins: int = 75
     ) -> float:
@@ -34,6 +36,7 @@ def expressibility(
     Args:
         num_qubits (int): The number of qubits in the circuit.
         num_layers (int): The number of layers in the circuit.
+        device (str): PennyLane device to run the quantum circuit on.
         num_samples (int): The number of random states to sample for the analysis.
         num_bins (int): The number of bins to use for the histogram.
 
@@ -43,7 +46,7 @@ def expressibility(
     """
 
     # Build the quantum circuit and sample random states
-    qc = _state_circuit(num_qubits)
+    qc = _state_circuit(num_qubits, device)
     fidelities = []
 
     for _ in range(num_samples):
@@ -78,6 +81,7 @@ def expressibility(
 def entanglement_capability(
         num_qubits: int, 
         num_layers: int,
+        device: str = QUANTUM_DEVICE,
         num_samples: int = 1000
     ) -> float:
     """
@@ -92,6 +96,7 @@ def entanglement_capability(
     Args:
         num_qubits (int): The number of qubits in the circuit.
         num_layers (int): The number of layers in the circuit.
+        device (str): PennyLane device to run the quantum circuit on.
         num_samples (int): The number of random states to sample for the analysis.
 
     Returns:
@@ -100,7 +105,7 @@ def entanglement_capability(
     """
 
     # Build the quantum circuit and sample random states
-    qc = _state_circuit(num_qubits)
+    qc = _state_circuit(num_qubits, device)
     mw_entanglement = 0.0
 
     for _ in range(num_samples):

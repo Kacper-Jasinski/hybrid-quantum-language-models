@@ -3,13 +3,13 @@
 import pennylane as qml
 import torch
 import torch.nn as nn
-from hqml.config.constants import NUM_QUBITS, NUM_LAYERS_QUANTUM
+from hqml.config.constants import ENCODING_TYPE, NUM_QUBITS, NUM_LAYERS_QUANTUM, QUANTUM_DEVICE
 
 
-def _build_circuit(num_qubits: int, encoding_type: str = "angle") -> qml.QNode:
+def _build_circuit(num_qubits: int, encoding_type: str, device: str) -> qml.QNode:
     """Build a variational quantum circuit as a PennyLane QNode."""
 
-    dev = qml.device("default.qubit", wires=num_qubits)
+    dev = qml.device(device, wires=num_qubits)
 
     @qml.qnode(dev, interface="torch")
     def circuit(inputs: torch.Tensor, weights: torch.Tensor) -> list:
@@ -38,19 +38,23 @@ class QuantumLayer(nn.Module):
             - "angle":     uses AngleEmbedding     (input size = num_qubits), 
             - "amplitude": uses AmplitudeEmbedding (input size = 2^num_qubits). 
             Defaults to "angle".
+        device (str): PennyLane device to run the quantum circuit on. Defaults to "lightning.qubit".
     """
 
     def __init__(
             self, 
             num_qubits: int = NUM_QUBITS, 
             num_layers: int = NUM_LAYERS_QUANTUM,
-            encoding_type: str = "angle") -> None:
+            encoding_type: str = ENCODING_TYPE,
+            device: str = QUANTUM_DEVICE
+        ) -> None:
         super().__init__()
         self.num_qubits = num_qubits
         self.num_layers = num_layers
         self.encoding_type = encoding_type
+        self.device = device
 
-        circuit = _build_circuit(num_qubits, encoding_type)
+        circuit = _build_circuit(num_qubits, encoding_type, device)
         weight_shapes = {"weights": (num_layers, num_qubits)}
         self.qlayer = qml.qnn.TorchLayer(circuit, weight_shapes)
 
