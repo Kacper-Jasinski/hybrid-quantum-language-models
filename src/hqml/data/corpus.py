@@ -64,24 +64,27 @@ class TextCorpus():
     def split(
         self,
         train_ratio: float = 0.8,
-        val_ratio: float = 0.1
+        val_ratio: float = 0.1,
+        data: torch.Tensor = None
     ) -> Dict[str, torch.Tensor]:
-        """Splits the corpus object to train, val and test sets."""
+        """Splits the corpus to train, val and test sets.
+
+        Args:
+            train_ratio (float): Fraction of data for training.
+            val_ratio (float): Fraction of data for validation.
+            data (torch.Tensor): Optional tensor to split. Defaults to self.encoded.
+                Pass a truncated slice to limit corpus size.
+        """
 
         assert train_ratio + val_ratio < 1.0, "Invalid split ratios"
 
-        n = len(self.encoded)
+        encoded = data if data is not None else self.encoded
+        n = len(encoded)
         train_end = int(n * train_ratio)
         val_end = train_end + int(n * val_ratio)
 
-        train_data = self.encoded[:train_end]
-        val_data = self.encoded[train_end:val_end]
-        test_data = self.encoded[val_end:]
-
-        split = {
-            "train": train_data,
-            "val": val_data,
-            "test": test_data,
+        return {
+            "train": encoded[:train_end],
+            "val": encoded[train_end:val_end],
+            "test": encoded[val_end:],
         }
-
-        return split

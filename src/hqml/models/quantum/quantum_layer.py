@@ -11,7 +11,7 @@ def _build_circuit(num_qubits: int, encoding_type: str, quantum_device: str) -> 
 
     dev = qml.device(quantum_device, wires=num_qubits)
 
-    @qml.qnode(dev, interface="torch")
+    @qml.qnode(dev, interface="torch", diff_method="adjoint")
     def circuit(inputs: torch.Tensor, weights: torch.Tensor) -> list:
         if encoding_type == "angle":
             qml.AngleEmbedding(inputs, wires=range(num_qubits), rotation="Y")

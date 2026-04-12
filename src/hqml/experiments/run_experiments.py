@@ -7,7 +7,7 @@ import numpy as np
 import torch
 from pathlib import Path
 
-from hqml.config.constants import PROCESSED_CORPUS_PATH, TRAIN_SIZE, VAL_SIZE
+from hqml.config.constants import PROCESSED_CORPUS_PATH, TRAIN_SIZE, VAL_SIZE, MAX_CHARS
 from hqml.config.experiment_config import ExperimentConfig
 from hqml.data.corpus import TextCorpus
 from hqml.data.dataset import TextDataset
@@ -41,7 +41,8 @@ def run_single_experiment(
 
     # Load corpus and extract ids for splitting
 
-    splits = corpus.split(train_ratio=TRAIN_SIZE, val_ratio=VAL_SIZE)
+    truncated = corpus.encoded[:MAX_CHARS]
+    splits = corpus.split(train_ratio=TRAIN_SIZE, val_ratio=VAL_SIZE, data=truncated)
     train_ids = splits['train']
     val_ids = splits['val']
     test_ids = splits['test']
@@ -156,8 +157,8 @@ def main():
             key = (num_qubits, num_layers_quantum)
             print(f"  Circuit: {num_qubits} qubits, {num_layers_quantum} layers")
             circuit_metrics_cache[key] = {
-                "expressibility": expressibility(num_qubits=num_qubits, num_layers=num_layers_quantum),
-                "entanglement_capability": entanglement_capability(num_qubits=num_qubits, num_layers=num_layers_quantum)
+                "expressibility": expressibility(num_qubits=num_qubits, num_layers=num_layers_quantum, num_samples=1000),
+                "entanglement_capability": entanglement_capability(num_qubits=num_qubits, num_layers=num_layers_quantum, num_samples=500)
             }
     print("Circuit metrics done.")
 

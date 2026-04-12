@@ -13,6 +13,7 @@ PROCESSED_CORPUS_PATH = PROCESSED_CORPUS_DIR / "corpus.txt"
 ENCODING = "utf-8"
 TRAIN_SIZE = 0.8
 VAL_SIZE = 0.1
+MAX_CHARS = 20_000   # truncate corpus for quantum simulation feasibility
 
 # corpus
 CORPUS_URL = "https://wolnelektury.pl/media/book/txt/pan-tadeusz.txt"
@@ -27,13 +28,13 @@ EXPLICIT_REPLACEMENTS = {
 }
 
 # model
-BLOCK_SIZE = 64
-BATCH_SIZE = 32
+BLOCK_SIZE = 8
+BATCH_SIZE = 8
 EMBEDDING_DIM = 128
 HIDDEN_DIM = 256
 NUM_LAYERS = 2
 DROPOUT = 0.1
-EPOCHS = 10
+EPOCHS = 3
 LEARNING_RATE = 3e-4
 
 # quantum model
