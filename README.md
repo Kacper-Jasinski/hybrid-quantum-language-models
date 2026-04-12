@@ -3,26 +3,29 @@
 Master's thesis project by Kacper Jasiński, Warsaw School of Economics.
 
 ## Objective
-Comparison of a classical and a hybrid quantum-classical model
-for next-token prediction on a small-vocabulary dataset.
+
+Comparison of a classical and a hybrid quantum-classical model for next-token prediction on a small-vocabulary dataset. The core research question: can hybrid LSTM+PQC (Parametric Quantum Circuit) models offer measurable advantages over purely classical LSTM models?
 
 ## Technologies
-- Python
-- PyTorch
-- PennyLane
+
+- Python 3.11
+- PyTorch — classical LSTM model and training infrastructure
+- PennyLane — quantum circuit simulation and hybrid model integration
+- PennyLane Lightning — accelerated quantum simulation backend
 
 ## Project structure
-The project follows a modular, pipeline-oriented structure:
+
 ```text
 hybrid-quantum-language-models/
 ├── src/
 │   └── hqml/
 │       ├── config/
-│       │   └── constants.py
+│       │   ├── constants.py          — hyperparameters and device configuration
+│       │   └── experiment_config.py  — experiment configuration dataclass
 │       │
 │       ├── data/
 │       │   ├── download.py
-│       │   ├── transform.py
+│       │   ├── preprocess.py
 │       │   ├── corpus.py
 │       │   ├── dataset.py
 │       │   └── dataloader.py
@@ -32,14 +35,17 @@ hybrid-quantum-language-models/
 │       │   │   └── lstm.py
 │       │   │
 │       │   └── quantum/
-│       │       ├── quantum_layer.py
-│       │       └── hybrid_lstm.py
+│       │       ├── quantum_layer.py  — PennyLane variational circuit (QNode + TorchLayer)
+│       │       └── hybrid_lstm.py    — LSTM+PQC hybrid model
 │       │
-│       └── training/
-│           ├── train_lstm.py
-│           ├── trainer.py
-│           ├── evaluator.py
-│           └── train_hybrid_lstm.py
+│       ├── training/
+│       │   ├── trainer.py            — training loop with gradient variance tracking
+│       │   ├── evaluator.py          — loss and perplexity evaluation
+│       │   ├── train_lstm.py         — classical LSTM training script
+│       │   └── train_hybrid_lstm.py  — hybrid model training script
+│       │
+│       └── analysis/
+│           └── circuit_analysis.py  — expressibility and entanglement capability metrics
 │
 ├── tests/
 │   ├── test_corpus.py
@@ -50,10 +56,59 @@ hybrid-quantum-language-models/
 │   ├── test_trainer.py
 │   ├── test_evaluator.py
 │   ├── test_hybrid_lstm.py
-│   └── test_train_hybrid_lstm.py
+│   ├── test_train_hybrid_lstm.py
+│   └── test_circuit_analysis.py
 │
+├── requirements.txt
 └── pyproject.toml
 ```
 
+## Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/Kacper-Jasinski/hybrid-quantum-language-models.git
+cd hybrid-quantum-language-models
+
+# Create and activate a virtual environment
+python -m venv venv
+venv\Scripts\activate          # Windows
+# source venv/bin/activate     # Linux / macOS
+
+# Install PyTorch with CUDA 12.8 support (skip --index-url for CPU-only)
+pip install torch --index-url https://download.pytorch.org/whl/cu128
+
+# Install all remaining dependencies
+pip install -r requirements.txt
+
+# Install the package in editable mode
+pip install -e .
+```
+
+## Quantum device configuration
+
+The quantum simulation backend is controlled by `QUANTUM_DEVICE` in `src/hqml/config/constants.py`.
+
+| Value | Description | Requirement |
+|---|---|---|
+| `"default.qubit"` | Pure Python simulation, slowest | None |
+| `"lightning.qubit"` | C++ simulation, ~10x faster **(default)** | Included in requirements |
+| `"lightning.gpu"` | GPU simulation, fastest | Linux only — `pip install custatevec-cu12` |
+
+To switch backends, edit one line in `constants.py`:
+
+```python
+QUANTUM_DEVICE = "lightning.qubit"  # change to "lightning.gpu" on Linux with cuQuantum
+```
+
+> **Note:** `lightning.gpu` and the statevector-based circuit analysis metrics (`expressibility`, `entanglement_capability`) require quantum simulation and are not compatible with real quantum hardware. Real hardware support for the training pipeline is possible via PennyLane device plugins (e.g. `pennylane-qiskit` for IBM Quantum).
+
 ## Status
-Classical LSTM baseline and hybrid quantum-classical model complete, both with full test coverage.
+
+All implementation tasks complete:
+
+- Classical LSTM baseline with full training pipeline
+- Hybrid LSTM+PQC with angle and amplitude encoding
+- Gradient variance tracking for barren plateau analysis
+- Circuit analysis: expressibility (Sim et al. 2019) and entanglement capability (Meyer-Wallach measure)
+- Full test coverage across all modules
