@@ -2,7 +2,7 @@
 
 import pennylane as qml
 import numpy as np
-from hqml.config.constants import QUANTUM_DEVICE
+from hqml.config.constants import QUANTUM_DEVICE, NUM_QUBITS, NUM_LAYERS_QUANTUM
 
 
 def _state_circuit(num_qubits: int, device: str) -> qml.QNode:
@@ -17,8 +17,8 @@ def _state_circuit(num_qubits: int, device: str) -> qml.QNode:
 
 
 def expressibility(
-        num_qubits: int, 
-        num_layers: int,
+        num_qubits: int = NUM_QUBITS, 
+        num_layers: int = NUM_LAYERS_QUANTUM,
         device: str = QUANTUM_DEVICE,
         num_samples: int = 1000, 
         num_bins: int = 75
@@ -79,8 +79,8 @@ def expressibility(
 
 
 def entanglement_capability(
-        num_qubits: int, 
-        num_layers: int,
+        num_qubits: int = NUM_QUBITS, 
+        num_layers: int = NUM_LAYERS_QUANTUM,
         device: str = QUANTUM_DEVICE,
         num_samples: int = 1000
     ) -> float:

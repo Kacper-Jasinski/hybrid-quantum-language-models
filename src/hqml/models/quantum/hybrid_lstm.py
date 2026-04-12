@@ -2,7 +2,7 @@
 
 import torch
 import torch.nn as nn
-from hqml.config.constants import EMBEDDING_DIM, HIDDEN_DIM, NUM_LAYERS, DROPOUT, NUM_LAYERS_QUANTUM, NUM_QUBITS
+from hqml.config.constants import EMBEDDING_DIM, ENCODING_TYPE, HIDDEN_DIM, NUM_LAYERS, DROPOUT, NUM_LAYERS_QUANTUM, NUM_QUBITS, QUANTUM_DEVICE
 from hqml.models.quantum.quantum_layer import QuantumLayer
 
 class HybridCharLSTM(nn.Module):
@@ -30,19 +30,19 @@ class HybridCharLSTM(nn.Module):
         encoding_type (str): Quantum encoding strategy.
             - "angle":     uses AngleEmbedding     (input size = num_qubits), 
             - "amplitude": uses AmplitudeEmbedding (input size = 2^num_qubits). 
-            Defaults to "angle".
     """
 
     def __init__(
-        self,
-        vocab_size: int,
-        embedding_dim: int = EMBEDDING_DIM,
-        hidden_dim: int = HIDDEN_DIM,
-        num_layers: int = NUM_LAYERS,
-        num_qubits: int = NUM_QUBITS,
-        num_layers_quantum: int = NUM_LAYERS_QUANTUM,
-        dropout: float = DROPOUT,
-        encoding_type: str = "angle"
+            self,
+            vocab_size: int,
+            embedding_dim: int = EMBEDDING_DIM,
+            hidden_dim: int = HIDDEN_DIM,
+            num_layers: int = NUM_LAYERS,
+            num_qubits: int = NUM_QUBITS,
+            num_layers_quantum: int = NUM_LAYERS_QUANTUM,
+            dropout: float = DROPOUT,
+            encoding_type: str = ENCODING_TYPE,
+            quantum_device: str = QUANTUM_DEVICE
         ) -> None:
         super().__init__()
 
@@ -73,7 +73,8 @@ class HybridCharLSTM(nn.Module):
         self.quantum = QuantumLayer(
             num_qubits=num_qubits,
             num_layers=num_layers_quantum,
-            encoding_type=encoding_type
+            encoding_type=encoding_type,
+            device=quantum_device
         )
 
         self.fc = nn.Linear(

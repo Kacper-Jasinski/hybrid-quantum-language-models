@@ -21,14 +21,14 @@ class Trainer:
     """
 
     def __init__(
-        self,
-        model: nn.Module,
-        train_loader: DataLoader,
-        val_loader: DataLoader,
-        optimizer: torch.optim.Optimizer,
-        device: str = 'cpu',
-        track_gradients: bool = False
-    ) -> None:
+            self,
+            model: nn.Module,
+            train_loader: DataLoader,
+            val_loader: DataLoader,
+            optimizer: torch.optim.Optimizer,
+            device: str = 'cpu',
+            track_gradients: bool = False
+        ) -> None:
         """
         Moves the model to specified device.
         Stores dataloaders and optimizer.

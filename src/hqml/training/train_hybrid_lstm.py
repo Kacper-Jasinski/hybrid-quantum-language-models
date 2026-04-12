@@ -13,6 +13,7 @@ from hqml.training.evaluator import Evaluator
 
 from hqml.config.constants import PROCESSED_CORPUS_PATH, BLOCK_SIZE, BATCH_SIZE, LEARNING_RATE, EPOCHS, TRAIN_SIZE, VAL_SIZE
 
+
 def main():
     """
     1. Detect and choose device.
