@@ -74,7 +74,7 @@ class HybridCharLSTM(nn.Module):
             num_qubits=num_qubits,
             num_layers=num_layers_quantum,
             encoding_type=encoding_type,
-            device=quantum_device
+            quantum_device=quantum_device
         )
 
         self.fc = nn.Linear(
