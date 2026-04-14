@@ -74,6 +74,7 @@ def run_single_experiment(
             embedding_dim=config.embedding_dim,
             hidden_dim=config.hidden_dim,
             num_layers=config.num_layers_classical,
+            bottleneck_dim=config.bottleneck_dim,
         )
     elif config.model_type == "hybrid":
         model = HybridCharLSTM(
@@ -120,13 +121,23 @@ def run_single_experiment(
 # Define a list of experiment configurations to run
 configs = []
 
-# Classical baseline - 5 seeds
+# Classical baseline - unconstrained, 5 seeds
 for seed in [42, 21, 4, 1999, 2026]:
     configs.append(ExperimentConfig(
         run_id=f"classical_seed_{seed}",
         model_type="classical",
         seed=seed
     ))
+
+# Classical matched baselines - bottlenecked to match hybrid qubit widths
+for num_qubits in [4, 8]:
+    for seed in [42, 21, 4, 1999, 2026]:
+        configs.append(ExperimentConfig(
+            run_id=f"classical_bottleneck{num_qubits}_seed_{seed}",
+            model_type="classical",
+            bottleneck_dim=num_qubits,
+            seed=seed
+        ))
 
 # Hybrid models - 5 seeds, 2 encodings, 2 qubits, 3 layers
 for encoding in ["angle", "amplitude"]:

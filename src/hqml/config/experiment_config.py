@@ -21,6 +21,7 @@ class ExperimentConfig:
     seed: int = 42
     model_type: str = "classical"
     encoding_type: Optional[str] = None
+    bottleneck_dim: Optional[int] = None
     epochs: int = EPOCHS
     learning_rate: float = LEARNING_RATE
     embedding_dim: int = EMBEDDING_DIM
