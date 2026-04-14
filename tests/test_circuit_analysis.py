@@ -10,7 +10,8 @@ def test_expressibility_returns_non_negative_float():
     num_qubits = 2
     num_layers = 1
     num_samples = 50
-    kl_divergence = expressibility(num_qubits, num_layers, num_samples)
+
+    kl_divergence = expressibility(num_qubits=num_qubits, num_layers=num_layers, num_samples=num_samples)
 
     assert isinstance(kl_divergence, float)
     assert kl_divergence >= 0
@@ -22,7 +23,7 @@ def test_entanglement_capability_is_in_valid_range():
     num_qubits = 2
     num_layers = 1
     num_samples = 50
-    mw_entanglement = entanglement_capability(num_qubits, num_layers, num_samples)
+    mw_entanglement = entanglement_capability(num_qubits=num_qubits, num_layers=num_layers, num_samples=num_samples)
 
     assert mw_entanglement >= 0
     assert mw_entanglement <= 1
