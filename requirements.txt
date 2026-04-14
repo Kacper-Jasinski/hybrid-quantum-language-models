@@ -20,6 +20,8 @@ numpy==2.4.4
 packaging==26.0
 pennylane==0.44.1
 pennylane_lightning==0.44.0
+# custatevec-cu12  — optional, Linux+CUDA only; enables lightning.gpu (GPU simulation)
+#                    install manually: pip install custatevec-cu12
 pluggy==1.6.0
 Pygments==2.20.0
 pytest==9.0.2

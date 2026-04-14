@@ -41,9 +41,20 @@ LEARNING_RATE = 3e-4
 NUM_QUBITS = EMBEDDING_DIM // 16
 NUM_LAYERS_QUANTUM = 2
 
-# Quantum simulation backend.
-# "lightning.qubit" — fast CPU simulation, no extra install needed (default)
-# "lightning.gpu"   — GPU simulation, Linux only, requires: pip install custatevec-cu12
-QUANTUM_DEVICE = "lightning.qubit"
+# Quantum simulation backend — resolved at import time, fastest available wins:
+#   lightning.gpu   — GPU simulation, Linux+CUDA only, requires custatevec-cu12
+#   lightning.qubit — C++ CPU simulation, cross-platform fallback
+def _resolve_quantum_device() -> str:
+    try:
+        import pennylane as qml
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            qml.device("lightning.gpu", wires=1)
+        return "lightning.gpu"
+    except Exception:
+        return "lightning.qubit"
+
+QUANTUM_DEVICE = _resolve_quantum_device()
 
 ENCODING_TYPE = "angle"

@@ -90,19 +90,21 @@ pip install -e .
 
 ## Quantum device configuration
 
-The quantum simulation backend is controlled by `QUANTUM_DEVICE` in `src/hqml/config/constants.py`.
+The quantum simulation backend is resolved automatically at import time by `_resolve_quantum_device()` in `src/hqml/config/constants.py`. No manual configuration is needed — the fastest available backend is selected:
 
-| Value | Description | Requirement |
-|---|---|---|
-| `"default.qubit"` | Pure Python simulation, slowest | None |
-| `"lightning.qubit"` | C++ simulation, ~10x faster **(default)** | Included in requirements |
-| `"lightning.gpu"` | GPU simulation, fastest | Linux only — `pip install custatevec-cu12` |
+| Priority | Device | Description | Requirement |
+|---|---|---|---|
+| 1 | `"lightning.gpu"` | GPU simulation, fastest | Linux+CUDA only — see install below |
+| 2 | `"lightning.qubit"` | C++ CPU simulation, ~10x faster than default | Included in requirements |
+| 3 | `"default.qubit"` | Pure Python simulation, slowest | None |
 
-To switch backends, edit one line in `constants.py`:
+To enable GPU simulation on Linux with a CUDA-capable GPU:
 
-```python
-QUANTUM_DEVICE = "lightning.qubit"  # change to "lightning.gpu" on Linux with cuQuantum
+```bash
+pip install "pennylane-lightning[gpu]==0.44.0" custatevec-cu12
 ```
+
+On Windows or macOS, or when the GPU packages are not installed, the project falls back to `lightning.qubit` automatically and runs without any changes.
 
 > **Note:** `lightning.gpu` and the statevector-based circuit analysis metrics (`expressibility`, `entanglement_capability`) require quantum simulation and are not compatible with real quantum hardware. Real hardware support for the training pipeline is possible via PennyLane device plugins (e.g. `pennylane-qiskit` for IBM Quantum).
 
