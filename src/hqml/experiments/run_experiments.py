@@ -121,7 +121,7 @@ def run_single_experiment(
 # Define a list of experiment configurations to run
 configs = []
 
-# Classical baseline - unconstrained, 5 seeds
+# Classical baseline — unconstrained, 5 seeds
 for seed in [42, 21, 4, 1999, 2026]:
     configs.append(ExperimentConfig(
         run_id=f"classical_seed_{seed}",
@@ -129,7 +129,7 @@ for seed in [42, 21, 4, 1999, 2026]:
         seed=seed
     ))
 
-# Classical matched baselines - bottlenecked to match hybrid qubit widths
+# Classical bottleneck — matched to hybrid qubit widths
 for num_qubits in [4, 8]:
     for seed in [42, 21, 4, 1999, 2026]:
         configs.append(ExperimentConfig(
@@ -139,19 +139,27 @@ for num_qubits in [4, 8]:
             seed=seed
         ))
 
-# Hybrid models - 5 seeds, 2 encodings, 2 qubits, 3 layers
-for encoding in ["angle", "amplitude"]:
-    for num_qubits in [4, 8]:
-        for num_layers_quantum in [1, 2, 4]:
-            for seed in [42, 21, 4, 1999, 2026]:
-                configs.append(ExperimentConfig(
-                    run_id=f"hybrid_{encoding}_q{num_qubits}_l{num_layers_quantum}_seed{seed}",
-                    model_type="hybrid",
-                    encoding_type=encoding,
-                    num_qubits=num_qubits,
-                    num_layers_quantum=num_layers_quantum,
-                    seed=seed
-                ))
+# Hybrid — angle encoding only, q4 all depths + q8 l1
+for num_layers_quantum in [1, 2, 4]:
+    for seed in [42, 21, 4, 1999, 2026]:
+        configs.append(ExperimentConfig(
+            run_id=f"hybrid_angle_q4_l{num_layers_quantum}_seed{seed}",
+            model_type="hybrid",
+            encoding_type="angle",
+            num_qubits=4,
+            num_layers_quantum=num_layers_quantum,
+            seed=seed
+        ))
+
+for seed in [42, 21, 4, 1999, 2026]:
+    configs.append(ExperimentConfig(
+        run_id=f"hybrid_angle_q8_l1_seed{seed}",
+        model_type="hybrid",
+        encoding_type="angle",
+        num_qubits=8,
+        num_layers_quantum=1,
+        seed=seed
+    ))
 
 
 def main():
@@ -163,14 +171,13 @@ def main():
     # Pre-compute circuit metrics once per unique architecture (not once per seed)
     print("Pre-computing circuit metrics...")
     circuit_metrics_cache = {}
-    for num_qubits in [4, 8]:
-        for num_layers_quantum in [1, 2, 4]:
-            key = (num_qubits, num_layers_quantum)
-            print(f"  Circuit: {num_qubits} qubits, {num_layers_quantum} layers")
-            circuit_metrics_cache[key] = {
-                "expressibility": expressibility(num_qubits=num_qubits, num_layers=num_layers_quantum, num_samples=1000),
-                "entanglement_capability": entanglement_capability(num_qubits=num_qubits, num_layers=num_layers_quantum, num_samples=500)
-            }
+    for num_qubits, num_layers_quantum in [(4, 1), (4, 2), (4, 4), (8, 1)]:
+        key = (num_qubits, num_layers_quantum)
+        print(f"  Circuit: {num_qubits} qubits, {num_layers_quantum} layers")
+        circuit_metrics_cache[key] = {
+            "expressibility": expressibility(num_qubits=num_qubits, num_layers=num_layers_quantum, num_samples=1000),
+            "entanglement_capability": entanglement_capability(num_qubits=num_qubits, num_layers=num_layers_quantum, num_samples=500)
+        }
     print("Circuit metrics done.")
 
     for i, config in enumerate(configs):

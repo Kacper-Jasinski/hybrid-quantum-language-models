@@ -46,7 +46,7 @@ class Trainer:
         self.criterion = nn.CrossEntropyLoss()
 
 
-    def train_epoch(self) -> tuple[float, dict]:
+    def train_epoch(self, epoch: int = 0, total_epochs: int = 1) -> tuple[float, dict]:
         """Performs one full training pass over the training dataset."""
 
         # Set the model to the train mode and initialize total_loss
@@ -59,7 +59,12 @@ class Trainer:
                 if "quantum" in name or "qlayer" in name:
                     batch_grads[name] = []
 
-        for x, y in self.train_loader:
+        # Measure time to print progress every 60 seconds
+        total_batches = len(self.train_loader)
+        epoch_start = time.time()
+        last_print = epoch_start
+
+        for batch_idx, (x, y) in enumerate(self.train_loader):
             
             # Move x and y to device
             x = x.to(self.device)
@@ -81,12 +86,27 @@ class Trainer:
             loss = self.criterion(logits, y)
             loss.backward()
             self.optimizer.step()
+
             if self.track_gradients:
                 for name, param in self.model.named_parameters():
                     if ("quantum" in name or "qlayer" in name) and param.grad is not None:
                         batch_grads[name].append(param.grad.norm().item())
 
             total_loss += loss.item()
+
+            # Print progress every 60 seconds
+            now = time.time()
+            if now - last_print >= 60:
+                batches_done = batch_idx + 1
+                elapsed = now - epoch_start
+                eta = (elapsed / batches_done) * (total_batches - batches_done)
+                print(
+                    f"Epoch {epoch+1}/{total_epochs} | "
+                    f"Batch {batches_done}/{total_batches} ({100*batches_done/total_batches:.0f}%) | "
+                    f"Elapsed: {elapsed/60:.1f}min | ETA: {eta/60:.1f}min",
+                    flush=True
+                )
+                last_print = now
 
         return total_loss / len(self.train_loader), batch_grads
     
@@ -150,7 +170,7 @@ class Trainer:
         for epoch in range(epochs):
 
             start = time.time()
-            train_loss, batch_grads = self.train_epoch()
+            train_loss, batch_grads = self.train_epoch(epoch=epoch, total_epochs=epochs)
             val_loss = self.validate_epoch()
             elapsed = time.time() - start
 

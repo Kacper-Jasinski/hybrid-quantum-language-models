@@ -85,7 +85,7 @@ class CharLSTM(nn.Module):
         x = self.embedding(x)
         x, _ = self.lstm(x)
         if self.bottleneck is not None:
-            x = self.bottleneck(x)
+            x = torch.tanh(self.bottleneck(x))
         logits = self.fc(x)
 
         return logits
