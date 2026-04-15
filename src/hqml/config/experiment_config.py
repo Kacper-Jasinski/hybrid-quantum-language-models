@@ -32,3 +32,4 @@ class ExperimentConfig:
     num_layers_quantum: int = NUM_LAYERS_QUANTUM
     num_qubits: int = NUM_QUBITS
     quantum_device: str = QUANTUM_DEVICE
+    diff_method: Optional[str] = None  # "backprop" for hybrid; None for classical

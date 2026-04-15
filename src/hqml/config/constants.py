@@ -28,33 +28,21 @@ EXPLICIT_REPLACEMENTS = {
 }
 
 # model
-BLOCK_SIZE = 8
-BATCH_SIZE = 8
+BLOCK_SIZE = 32
+BATCH_SIZE = 16
 EMBEDDING_DIM = 128
 HIDDEN_DIM = 256
 NUM_LAYERS = 2
 DROPOUT = 0.1
-EPOCHS = 5
+EPOCHS = 10
 LEARNING_RATE = 3e-4
 
 # quantum model
 NUM_QUBITS = EMBEDDING_DIM // 16
 NUM_LAYERS_QUANTUM = 2
 
-# Quantum simulation backend — resolved at import time, fastest available wins:
-#   lightning.gpu   — GPU simulation, Linux+CUDA only, requires custatevec-cu12
-#   lightning.qubit — C++ CPU simulation, cross-platform fallback
-def _resolve_quantum_device() -> str:
-    try:
-        import pennylane as qml
-        import warnings
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            qml.device("lightning.gpu", wires=1)
-        return "lightning.gpu"
-    except Exception:
-        return "lightning.qubit"
-
-QUANTUM_DEVICE = _resolve_quantum_device()
+# Quantum simulation backend used for all training runs.
+# default.qubit supports diff_method="backprop" (fastest for num_qubits < ~18 on simulator).
+QUANTUM_DEVICE = "default.qubit"
 
 ENCODING_TYPE = "angle"

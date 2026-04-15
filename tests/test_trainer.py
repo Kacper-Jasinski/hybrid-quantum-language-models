@@ -133,7 +133,10 @@ def test_train_returns_history_dict():
     trainer = make_trainer()
     history = trainer.train(epochs=2)
     assert isinstance(history, dict)
-    assert set(history.keys()) == {"train_loss", "val_loss", "epoch_times", "grad_norms"}
+    assert set(history.keys()) == {
+        "train_loss", "val_loss", "epoch_times", "grad_norms", 
+        "total_training_time_seconds", "best_val_loss", "best_epoch"
+    }
     assert len(history["train_loss"]) == 2
     assert len(history["val_loss"]) == 2
     assert len(history["epoch_times"]) == 2

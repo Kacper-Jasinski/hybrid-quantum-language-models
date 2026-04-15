@@ -11,7 +11,7 @@ def _build_circuit(num_qubits: int, encoding_type: str, quantum_device: str) -> 
 
     dev = qml.device(quantum_device, wires=num_qubits)
 
-    @qml.qnode(dev, interface="torch", diff_method="adjoint")
+    @qml.qnode(dev, interface="torch", diff_method="backprop")
     def circuit(inputs: torch.Tensor, weights: torch.Tensor) -> list:
         if encoding_type == "angle":
             qml.AngleEmbedding(inputs, wires=range(num_qubits), rotation="Y")
@@ -35,15 +35,15 @@ class QuantumLayer(nn.Module):
         num_qubits (int): Number of qubits in a quantum layer.
         num_layers (int): Number of stacked quantum layers.
         encoding_type (str): Quantum encoding strategy.
-            - "angle":     uses AngleEmbedding     (input size = num_qubits), 
-            - "amplitude": uses AmplitudeEmbedding (input size = 2^num_qubits). 
+            - "angle":     uses AngleEmbedding     (input size = num_qubits),
+            - "amplitude": uses AmplitudeEmbedding (input size = 2^num_qubits).
             Defaults to "angle".
-        quantum_device (str): PennyLane device to run the quantum circuit on. Defaults to "lightning.qubit".
+        quantum_device (str): PennyLane device to run the quantum circuit on. Defaults to "default.qubit".
     """
 
     def __init__(
-            self, 
-            num_qubits: int = NUM_QUBITS, 
+            self,
+            num_qubits: int = NUM_QUBITS,
             num_layers: int = NUM_LAYERS_QUANTUM,
             encoding_type: str = ENCODING_TYPE,
             quantum_device: str = QUANTUM_DEVICE
@@ -70,12 +70,12 @@ class QuantumLayer(nn.Module):
                 - "amplitude": (B, T, 2^num_qubits),
                 where B is batch size, T is sequence length, and num_qubits is the number of qubits.
                 Values for "angle" encoding should be in range [0, pi].
-        
+
         Returns:
             out (torch.Tensor): Pauli-Z expectation values of shape (B, T, num_qubits),
                 with each value in the range [-1, 1].
         """
-        
+
         B, T, Q = x.shape
         x_flat = x.reshape(B * T, Q)
         out = self.qlayer(x_flat)

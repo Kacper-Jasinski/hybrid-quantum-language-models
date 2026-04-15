@@ -2,6 +2,8 @@
 
 import time
 import torch
+from pathlib import Path
+from typing import Optional
 from torch import nn
 from torch.utils.data import DataLoader
 
@@ -13,10 +15,11 @@ class Trainer:
     - model validation (one epoch at a time)
     - a multi-epoch training loop
     - loss computation using cross-entropy
+    - checkpoint saving (best val_loss epoch)
     It assumes the model is a sequence model that outputs logits of shape:
     (B, T, V) - batch size, sequence length (time steps), vocabulary size.
     These are transformed to:
-    N (number of samples) = B*T, 
+    N (number of samples) = B*T,
     C (number of classes) = V
     """
 
@@ -27,14 +30,16 @@ class Trainer:
             val_loader: DataLoader,
             optimizer: torch.optim.Optimizer,
             device: str = 'cpu',
-            track_gradients: bool = False
+            track_gradients: bool = False,
+            checkpoint_path: Optional[Path] = None
         ) -> None:
         """
         Moves the model to specified device.
         Stores dataloaders and optimizer.
         Creates a cross entropy loss criterion.
-        If track_gradients=True, collects L2 gradient norms for quantum parameters 
+        If track_gradients=True, collects L2 gradient norms for quantum parameters
             after each backward pass.
+        If checkpoint_path is set, saves model state_dict whenever val_loss improves.
         """
 
         self.model = model.to(device)
@@ -43,6 +48,7 @@ class Trainer:
         self.optimizer = optimizer
         self.device = device
         self.track_gradients = track_gradients
+        self.checkpoint_path = checkpoint_path
         self.criterion = nn.CrossEntropyLoss()
 
 
@@ -65,7 +71,7 @@ class Trainer:
         last_print = epoch_start
 
         for batch_idx, (x, y) in enumerate(self.train_loader):
-            
+
             # Move x and y to device
             x = x.to(self.device)
             y = y.to(self.device)
@@ -109,12 +115,11 @@ class Trainer:
                 last_print = now
 
         return total_loss / len(self.train_loader), batch_grads
-    
+
 
     def validate_epoch(self) -> float:
         """Performs one full validation pass over the validation dataset."""
 
-        # Set the model to the train mode and initialize total_loss
         self.model.eval()
         total_loss = 0
 
@@ -130,7 +135,6 @@ class Trainer:
                 # Forward pass
                 logits = self.model(x)
 
-
                 B, T, V = logits.shape
                 # Reshaping inputs to (N, C)
                 logits = logits.view(B*T, V)
@@ -142,13 +146,13 @@ class Trainer:
                 total_loss += loss.item()
 
         return total_loss / len(self.val_loader)
-    
+
 
     def train(self, epochs: int) -> dict:
         """
         Trains the model for specified number of epochs.
         Prints losses for train and validation datasets.
-        Calculates time of each epoch training.
+        Saves a checkpoint whenever val_loss improves (if checkpoint_path is set).
 
         Args:
             epochs (int): Number of epochs for training.
@@ -158,6 +162,9 @@ class Trainer:
                 - "train_loss": list of per-epoch training losses.
                 - "val_loss": list of per-epoch validation losses.
                 - "epoch_times": list of per-epoch wall-clock times in seconds.
+                - "total_training_time_seconds": total wall-clock time across all epochs.
+                - "best_val_loss": lowest validation loss achieved.
+                - "best_epoch": 1-indexed epoch at which best_val_loss occurred.
                 - "grad_norms": dict mapping quantum parameter names to per-epoch mean
                     L2 gradient norms. Empty dict if track_gradients=False.
         """
@@ -166,6 +173,8 @@ class Trainer:
         val_losses = []
         epoch_times = []
         grad_norms = {}
+        best_val_loss = float("inf")
+        best_epoch = -1
 
         for epoch in range(epochs):
 
@@ -183,14 +192,22 @@ class Trainer:
                     grad_norms[name] = []
                 grad_norms[name].append(float(torch.tensor(norms).mean()))
 
+            if val_loss < best_val_loss:
+                best_val_loss = val_loss
+                best_epoch = epoch + 1
+                if self.checkpoint_path is not None:
+                    torch.save(self.model.state_dict(), self.checkpoint_path)
+
             print(f'Epoch: {epoch+1:03d}')
             print(f'Train Loss: {train_loss:.4f}')
             print(f'Validate Loss: {val_loss:.4f}')
 
         return {
-            "train_loss": train_losses, 
-            "val_loss": val_losses, 
+            "train_loss": train_losses,
+            "val_loss": val_losses,
             "epoch_times": epoch_times,
-            "grad_norms": grad_norms
-            }
-
+            "total_training_time_seconds": sum(epoch_times),
+            "best_val_loss": best_val_loss,
+            "best_epoch": best_epoch,
+            "grad_norms": grad_norms,
+        }
