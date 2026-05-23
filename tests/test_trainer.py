@@ -58,7 +58,7 @@ def make_quantum_trainer():
 def test_train_epoch_returns_float():
     """train_epoch() must return a Python float (the average loss over all batches)."""
     trainer = make_trainer()
-    loss, _ = trainer.train_epoch()
+    loss, _, _ = trainer.train_epoch()
     assert isinstance(loss, float)
 
 
@@ -72,7 +72,7 @@ def test_validate_epoch_returns_float():
 def test_train_epoch_loss_is_positive():
     """Cross-entropy loss is always strictly positive."""
     trainer = make_trainer()
-    loss, _ = trainer.train_epoch()
+    loss, _, _ = trainer.train_epoch()
     assert loss > 0
 
 
@@ -134,8 +134,8 @@ def test_train_returns_history_dict():
     history = trainer.train(epochs=2)
     assert isinstance(history, dict)
     assert set(history.keys()) == {
-        "train_loss", "val_loss", "epoch_times", "grad_norms", 
-        "total_training_time_seconds", "best_val_loss", "best_epoch"
+        "train_loss", "val_loss", "epoch_times", "grad_norms",
+        "total_training_time_seconds", "best_val_loss", "best_epoch", "grad_details"
     }
     assert len(history["train_loss"]) == 2
     assert len(history["val_loss"]) == 2

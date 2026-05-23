@@ -37,8 +37,10 @@ class Trainer:
         Moves the model to specified device.
         Stores dataloaders and optimizer.
         Creates a cross entropy loss criterion.
-        If track_gradients=True, collects L2 gradient norms for quantum parameters
-            after each backward pass.
+        If track_gradients=True, collects:
+          - per-named-parameter L2 gradient norms after each backward pass
+          - per-epoch quantum gradient variance, mean_abs, and per-parameter means
+            (across all batches) for barren plateau analysis.
         If checkpoint_path is set, saves model state_dict whenever val_loss improves.
         """
 
@@ -52,14 +54,24 @@ class Trainer:
         self.criterion = nn.CrossEntropyLoss()
 
 
-    def train_epoch(self, epoch: int = 0, total_epochs: int = 1) -> tuple[float, dict]:
-        """Performs one full training pass over the training dataset."""
+    def train_epoch(self, epoch: int = 0, total_epochs: int = 1) -> tuple[float, dict, dict]:
+        """
+        Performs one full training pass over the training dataset.
 
-        # Set the model to the train mode and initialize total_loss
+        Returns:
+            train_loss (float): Mean cross-entropy loss over all batches.
+            batch_grads (dict): Maps quantum parameter names to list of per-batch L2 norms.
+            epoch_grad_details (dict): Per-epoch quantum gradient statistics for barren
+                plateau analysis. Empty dict if track_gradients=False or no quantum params.
+                Keys: "variance", "mean_abs", "individual_grads".
+        """
+
         self.model.train()
         total_loss = 0
 
         batch_grads = {}
+        quantum_batch_grads_flat = []  # one 1-D tensor per batch (all quantum params concat)
+
         if self.track_gradients:
             for name, param in self.model.named_parameters():
                 if "quantum" in name or "qlayer" in name:
@@ -72,31 +84,35 @@ class Trainer:
 
         for batch_idx, (x, y) in enumerate(self.train_loader):
 
-            # Move x and y to device
             x = x.to(self.device)
             y = y.to(self.device)
 
-            # Reset .grad tensors to zero
             self.optimizer.zero_grad()
 
-            # Forward pass
             logits = self.model(x)
 
             B, T, V = logits.shape
-            # Reshaping inputs to (N, C)
-            logits = logits.view(B*T, V)
-            # Reshaping output to (N)
-            y = y.view(B*T)
+            logits = logits.view(B * T, V)
+            y = y.view(B * T)
 
-            # Compute loss over criterion, compute gradients and update weights
             loss = self.criterion(logits, y)
             loss.backward()
-            self.optimizer.step()
 
             if self.track_gradients:
+                # Per-parameter L2 norm (existing)
                 for name, param in self.model.named_parameters():
                     if ("quantum" in name or "qlayer" in name) and param.grad is not None:
                         batch_grads[name].append(param.grad.norm().item())
+
+                # Per-param quantum gradient details (new — for barren plateau analysis)
+                batch_q_grads = []
+                for name, param in self.model.named_parameters():
+                    if "quantum" in name and param.grad is not None:
+                        batch_q_grads.append(param.grad.detach().cpu().flatten())
+                if batch_q_grads:
+                    quantum_batch_grads_flat.append(torch.cat(batch_q_grads))
+
+            self.optimizer.step()
 
             total_loss += loss.item()
 
@@ -114,7 +130,18 @@ class Trainer:
                 )
                 last_print = now
 
-        return total_loss / len(self.train_loader), batch_grads
+        # Aggregate per-epoch quantum gradient details
+        epoch_grad_details = {}
+        if quantum_batch_grads_flat:
+            stacked = torch.stack(quantum_batch_grads_flat)   # (num_batches, num_params)
+            all_flat = stacked.flatten()
+            epoch_grad_details = {
+                "variance": torch.var(all_flat).item(),
+                "mean_abs": torch.mean(torch.abs(all_flat)).item(),
+                "individual_grads": stacked.mean(dim=0).tolist(),  # mean per param across batches
+            }
+
+        return total_loss / len(self.train_loader), batch_grads, epoch_grad_details
 
 
     def validate_epoch(self) -> float:
@@ -123,25 +150,19 @@ class Trainer:
         self.model.eval()
         total_loss = 0
 
-        # Do not build computational graph
         with torch.no_grad():
 
             for x, y in self.val_loader:
 
-                # Move x and y to device
                 x = x.to(self.device)
                 y = y.to(self.device)
 
-                # Forward pass
                 logits = self.model(x)
 
                 B, T, V = logits.shape
-                # Reshaping inputs to (N, C)
-                logits = logits.view(B*T, V)
-                # Reshaping output to (N)
-                y = y.view(B*T)
+                logits = logits.view(B * T, V)
+                y = y.view(B * T)
 
-                # Compute loss over criterion
                 loss = self.criterion(logits, y)
                 total_loss += loss.item()
 
@@ -151,7 +172,6 @@ class Trainer:
     def train(self, epochs: int) -> dict:
         """
         Trains the model for specified number of epochs.
-        Prints losses for train and validation datasets.
         Saves a checkpoint whenever val_loss improves (if checkpoint_path is set).
 
         Args:
@@ -167,6 +187,10 @@ class Trainer:
                 - "best_epoch": 1-indexed epoch at which best_val_loss occurred.
                 - "grad_norms": dict mapping quantum parameter names to per-epoch mean
                     L2 gradient norms. Empty dict if track_gradients=False.
+                - "grad_details": per-epoch quantum gradient statistics for barren plateau
+                    analysis. Contains "quantum_per_param" with per_epoch_variance,
+                    per_epoch_mean_abs, per_epoch_individual_grads. Empty dict if
+                    track_gradients=False or no quantum parameters found.
         """
 
         train_losses = []
@@ -176,10 +200,16 @@ class Trainer:
         best_val_loss = float("inf")
         best_epoch = -1
 
+        per_epoch_variance = []
+        per_epoch_mean_abs = []
+        per_epoch_individual_grads = []
+
         for epoch in range(epochs):
 
             start = time.time()
-            train_loss, batch_grads = self.train_epoch(epoch=epoch, total_epochs=epochs)
+            train_loss, batch_grads, epoch_grad_details = self.train_epoch(
+                epoch=epoch, total_epochs=epochs
+            )
             val_loss = self.validate_epoch()
             elapsed = time.time() - start
 
@@ -192,6 +222,11 @@ class Trainer:
                     grad_norms[name] = []
                 grad_norms[name].append(float(torch.tensor(norms).mean()))
 
+            if epoch_grad_details:
+                per_epoch_variance.append(epoch_grad_details["variance"])
+                per_epoch_mean_abs.append(epoch_grad_details["mean_abs"])
+                per_epoch_individual_grads.append(epoch_grad_details["individual_grads"])
+
             if val_loss < best_val_loss:
                 best_val_loss = val_loss
                 best_epoch = epoch + 1
@@ -202,6 +237,16 @@ class Trainer:
             print(f'Train Loss: {train_loss:.4f}')
             print(f'Validate Loss: {val_loss:.4f}')
 
+        grad_details = {}
+        if per_epoch_variance:
+            grad_details = {
+                "quantum_per_param": {
+                    "per_epoch_variance": per_epoch_variance,
+                    "per_epoch_mean_abs": per_epoch_mean_abs,
+                    "per_epoch_individual_grads": per_epoch_individual_grads,
+                }
+            }
+
         return {
             "train_loss": train_losses,
             "val_loss": val_losses,
@@ -210,4 +255,5 @@ class Trainer:
             "best_val_loss": best_val_loss,
             "best_epoch": best_epoch,
             "grad_norms": grad_norms,
+            "grad_details": grad_details,
         }
