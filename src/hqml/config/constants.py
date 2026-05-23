@@ -13,7 +13,8 @@ PROCESSED_CORPUS_PATH = PROCESSED_CORPUS_DIR / "corpus.txt"
 ENCODING = "utf-8"
 TRAIN_SIZE = 0.8
 VAL_SIZE = 0.1
-MAX_CHARS = 20_000   # truncate corpus for quantum simulation feasibility
+TEST_SIZE = round(1.0 - TRAIN_SIZE - VAL_SIZE, 10)
+MAX_CHARS = 60_000   # truncate corpus for quantum simulation feasibility
 
 # corpus
 CORPUS_URL = "https://wolnelektury.pl/media/book/txt/pan-tadeusz.txt"

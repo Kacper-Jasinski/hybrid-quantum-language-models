@@ -2,7 +2,11 @@
 
 from dataclasses import dataclass
 from typing import Optional
-from hqml.config.constants import BATCH_SIZE, BLOCK_SIZE, EMBEDDING_DIM, EPOCHS, HIDDEN_DIM, LEARNING_RATE, NUM_LAYERS, NUM_LAYERS_QUANTUM, NUM_QUBITS, QUANTUM_DEVICE
+from hqml.config.constants import (
+    BATCH_SIZE, BLOCK_SIZE, CORPUS_URL, DROPOUT, EMBEDDING_DIM, EPOCHS,
+    HIDDEN_DIM, LEARNING_RATE, MAX_CHARS, NUM_LAYERS, NUM_LAYERS_QUANTUM,
+    NUM_QUBITS, QUANTUM_DEVICE, TEST_SIZE, TRAIN_SIZE, VAL_SIZE,
+)
 
 
 @dataclass
@@ -33,3 +37,11 @@ class ExperimentConfig:
     num_qubits: int = NUM_QUBITS
     quantum_device: str = QUANTUM_DEVICE
     diff_method: Optional[str] = None  # "backprop" for hybrid; None for classical
+    dropout: float = DROPOUT
+    optimizer_name: str = "Adam"
+    max_chars: int = MAX_CHARS
+    train_split: float = TRAIN_SIZE
+    val_split: float = VAL_SIZE
+    test_split: float = TEST_SIZE
+    corpus_source: str = CORPUS_URL
+    activation_before_quantum: Optional[str] = None  # "tanh_times_pi" for hybrid angle
