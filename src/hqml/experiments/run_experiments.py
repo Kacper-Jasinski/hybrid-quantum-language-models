@@ -2,9 +2,11 @@
 
 import json
 import random
+import sys
 import dataclasses
 import numpy as np
 import torch
+import pennylane as qml
 from pathlib import Path
 
 from hqml.config.constants import PROCESSED_CORPUS_PATH, TRAIN_SIZE, VAL_SIZE, MAX_CHARS, QUANTUM_DEVICE
@@ -20,6 +22,13 @@ from hqml.analysis.circuit_analysis import expressibility, entanglement_capabili
 
 
 SEEDS = [42, 21, 4, 1999, 2026, 7, 13, 99, 314, 1001]
+
+
+_RUNTIME_VERSIONS = {
+    "pennylane_version": qml.__version__,
+    "pytorch_version": torch.__version__,
+    "python_version": sys.version.split()[0],
+}
 
 
 def run_single_experiment(
@@ -94,6 +103,12 @@ def run_single_experiment(
         cache_key = (config.num_qubits, config.num_layers_quantum)
         circuit_metrics = circuit_metrics_cache[cache_key]
 
+    total_params = sum(p.numel() for p in model.parameters())
+    quantum_params = sum(
+        p.numel() for n, p in model.named_parameters()
+        if "quantum" in n or "qlayer" in n
+    )
+
     optimizer = torch.optim.Adam(
         model.parameters(),
         lr=config.learning_rate)
@@ -111,15 +126,34 @@ def run_single_experiment(
 
     history = trainer.train(config.epochs)
 
+    # Evaluate on final-epoch model (currently in memory)
     evaluator = Evaluator(model, test_loader, device)
-    test_metrics = evaluator.evaluate_full()
+    test_metrics_final = evaluator.evaluate_full()
+
+    # Load best-val-epoch checkpoint and evaluate again
+    state = torch.load(checkpoint_path, map_location=device)
+    model.load_state_dict(state)
+    model.to(device)
+    test_metrics_best = evaluator.evaluate_full()
 
     return {
         "config": dataclasses.asdict(config),
+        "runtime": {
+            **_RUNTIME_VERSIONS,
+            "pytorch_device": device,
+            "vocab_size": vocab_size,
+            "num_train_sequences": len(train_dataset),
+            "num_val_sequences": len(val_dataset),
+            "num_test_sequences": len(test_dataset),
+            "total_parameters": total_params,
+            "quantum_parameters": quantum_params,
+            "classical_parameters": total_params - quantum_params,
+        },
         "history": history,
         "circuit_metrics": circuit_metrics,
-        "test_metrics": test_metrics,
-        "num_parameters": sum(p.numel() for p in model.parameters())
+        "test_metrics_best_epoch": test_metrics_best,
+        "test_metrics_final_epoch": test_metrics_final,
+        "num_parameters": total_params,
     }
 
 
@@ -155,11 +189,12 @@ for num_layers_quantum in [1, 2, 4]:
             num_qubits=4,
             num_layers_quantum=num_layers_quantum,
             diff_method="backprop",
+            activation_before_quantum="tanh_times_pi",
             seed=seed
         ))
 
-# Hybrid — angle encoding, q8 l1 and l2, 10 seeds each
-for num_layers_quantum in [1, 2]:
+# Hybrid — angle encoding, q8 l1, l2, l4, 10 seeds each
+for num_layers_quantum in [1, 2, 4]:
     for seed in SEEDS:
         configs.append(ExperimentConfig(
             run_id=f"hybrid_angle_q8_l{num_layers_quantum}_seed{seed}",
@@ -168,6 +203,7 @@ for num_layers_quantum in [1, 2]:
             num_qubits=8,
             num_layers_quantum=num_layers_quantum,
             diff_method="backprop",
+            activation_before_quantum="tanh_times_pi",
             seed=seed
         ))
 
@@ -192,7 +228,7 @@ def main():
     # 5000 samples per Sim et al. 2019 recommendation.
     print("Pre-computing circuit metrics...")
     circuit_metrics_cache = {}
-    for num_qubits, num_layers_quantum in [(4, 1), (4, 2), (4, 4), (8, 1), (8, 2)]:
+    for num_qubits, num_layers_quantum in [(4, 1), (4, 2), (4, 4), (8, 1), (8, 2), (8, 4)]:
         key = (num_qubits, num_layers_quantum)
         cache_path = circuit_metrics_dir / f"circuit_q{num_qubits}_l{num_layers_quantum}.json"
         if cache_path.exists():
