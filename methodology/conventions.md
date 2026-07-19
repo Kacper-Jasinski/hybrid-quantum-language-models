@@ -101,6 +101,9 @@ Ryzyko: `open` / `closed` / `mitigated`.
 `amends` na nowym (wstecz), `amended-by` na starym (wprzód). Stary ZACHOWUJE `active` -
 nadal wiąże (D-20).
 
+**`usage_pct`** - int ≥0. Procent okna, bez znaku `%`. Wartości powyżej 100 są normą:
+kawałek roboty bywa rozciągnięty na kilka okien.
+
 **Poza słownikiem: rodzina.** Przynależność pliku do rodziny A/B czyta się z manifestu
 nazw, nie z pola w pliku. Rodzina jest kategorią, więc idzie w pozycję strukturalną
 (sekcja manifestu), nie w pole - D-11 zastosowane piętro wyżej. Kształt koperty i tak ją
@@ -126,6 +129,7 @@ zdradza: `grain` bez `status` = rodzina A; `scope | status | date` = rodzina B.
 - `outline.md` - szkielet (kluczowany jednostką)
 - `timeline.md` - rzut czasowy
 - `sr.md` - rejestr SR-1
+- `overhead-log.md` - log narzutu (widoczny)
 - `metrics-log.md` - log metryk (widoczny)
 - `drafts-archive.md` - archiwum draftów (NIEwidoczne)
 - `parking-lot.md` - pozycje odłożone z warunkiem wznowienia

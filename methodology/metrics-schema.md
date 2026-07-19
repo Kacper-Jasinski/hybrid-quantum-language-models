@@ -5,7 +5,7 @@ Schemat logu metryk akapitowych. Ja emituję wiersz przy domknięciu akapitu, we
 
 **Kanon.** To jedyne źródło prawdy dla nazw, typów i wartości. Sekcja METRYKI w orkiestratorze odsyła tutaj, nie powtarza (L4).
 
-**Granice.** Log mierzy koszt i przebieg PISANIA AKAPITU. Nie wchodzą tu: koszt sesji planistycznych i meta (`session-cost` - narzut amortyzowany na całą pracę, osobno, żeby nie zawyżał ekstrapolacji); brzmienie pierwszych wersji (`drafts-archive` - niewidoczne dla asystenta, R-1); pojęcia merytoryczne i poziom Blooma (`sr`).
+**Granice.** Log mierzy koszt i przebieg PISANIA AKAPITU. Nie wchodzą tu: koszt sesji planistycznych i meta (`overhead-log`); brzmienie pierwszych wersji (`drafts-archive` - niewidoczne dla asystenta, R-1); pojęcia merytoryczne i poziom Blooma (`sr`).
 
 **Format.** Tabela markdown, nie rekordy w kopercie - to jedyny plik systemu przeznaczony do wczytania maszynowego. Separator `|` wymusza jeden twardy zakaz: żadnego `|` ani markdownu w kolumnach tekstowych.
 
@@ -13,30 +13,28 @@ Schemat logu metryk akapitowych. Ja emituję wiersz przy domknięciu akapitu, we
 
 ## Kolumny
 
-| Kolumna | Typ | Wartości | Znaczenie |
-|---|---|---|---|
-| `id` | string | A-01 ... A-99 | Identyfikator akapitu, wspólny z `outline` i `drafts-archive`. |
-| `model` | enum | `opus-4.6` `opus-4.7` `opus-4.8` | Model sesji. |
-| `effort` | enum | `high` `max` puste | Tryb wysiłku. Puste = domyślny albo nieznany. |
-| `section` | string | ID jednostki z `outline` | Bez kropki końcowej. |
-| `usage_pct` | int | ≥0 | Procent okna sesji. Bez znaku `%`. Wartości powyżej 100 poprawne. Prowadzi autor - nie mam licznika i nie podaję tej wartości. |
-| `fix_logic` | int | ≥0 | Logika wywodu: teza bez dowodu, błędne następstwo, przeskok myślowy. |
-| `fix_structure` | int | ≥0 | Struktura akapitu: zgubione ogniwo, zła kolejność zdań, brak mostu, zdublowana myśl. |
-| `fix_term` | int | ≥0 | Terminologia: złe użycie pojęcia, nieścisłe nazwanie. |
-| `fix_style` | int | ≥0 | Rejestr: sformułowania potoczne, niezręczne konstrukcje, nadużyte metafory. |
-| `fix_citation` | int | ≥0 | Cytowania: dodanie, usunięcie, zła atrybucja, format. |
-| `fix_grammar` | int | ≥0 | Gramatyka i składnia: odmiana, zgoda, odniesienie zaimka, szyk. |
-| `citation_present` | enum | `yes` `no` | Czy finał niesie cytowanie. Rozstrzyga dwuznaczność `fix_citation = 0`: brak korekt czy świadoma decyzja o braku cytowania. |
-| `words` | int | ≥0 | Wersja finalna. |
-| `answer_accuracy` | enum | `good` `medium` `weak` | Trafność odpowiedzi w dialogu. Kotwice obserwowalne: `good` - trafia bez naprowadzania; `medium` - trafia po pytaniu naprowadzającym; `weak` - wymagała podania odpowiedzi. |
-| `initiative_count` | int | ≥0 | Liczba aktów inicjatywy autora. |
-| `initiative_meta` | enum | `yes` `no` | Czy któryś akt dotyczył procesu, nie treści akapitu. |
-| `initiative_notes` | text | proza PL | Opis aktów. Średnik między pozycjami. |
-| `question_type` | multi-enum | `conceptual` `structural` `methodical` `rhythmic` | Typy pytań obecne w sesji, nie dominujący. Separator `+` bez spacji, kolejność jak w wyliczeniu. |
-| `load_self` | int | 1-5 | Obciążenie poznawcze. Uzupełnia autor. |
-| `understanding_self` | int | 1-5 | Zrozumienie materiału. Uzupełnia autor. |
-| `draft_quality_self` | int | 1-5 | Jakość PIERWSZEJ WERSJI, nie finału. Finał zawsze jest dobry - po to są warstwy - więc jego ocena nic nie mierzy. Uzupełnia autor. |
-| `notes` | text | proza PL | |
+| Kolumna              | Typ        | Wartości                                          | Znaczenie                                                                                                                                                                   |
+| -------------------- | ---------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                 | string     | A-01 ... A-99                                     | Identyfikator akapitu, wspólny z `outline` i `drafts-archive`.                                                                                                              |
+| `fix_logic`          | int        | ≥0                                                | Logika wywodu: teza bez dowodu, błędne następstwo, przeskok myślowy.                                                                                                        |
+| `fix_structure`      | int        | ≥0                                                | Struktura akapitu: zgubione ogniwo, zła kolejność zdań, brak mostu, zdublowana myśl.                                                                                        |
+| `fix_term`           | int        | ≥0                                                | Terminologia: złe użycie pojęcia, nieścisłe nazwanie.                                                                                                                       |
+| `fix_style`          | int        | ≥0                                                | Rejestr: sformułowania potoczne, niezręczne konstrukcje, nadużyte metafory.                                                                                                 |
+| `fix_citation`       | int        | ≥0                                                | Cytowania: dodanie, usunięcie, zła atrybucja, format.                                                                                                                       |
+| `fix_grammar`        | int        | ≥0                                                | Gramatyka i składnia: odmiana, zgoda, odniesienie zaimka, szyk.                                                                                                             |
+| `citation_present`   | enum       | `yes` `no`                                        | Czy finał niesie cytowanie. Rozstrzyga dwuznaczność `fix_citation = 0`: brak korekt czy świadoma decyzja o braku cytowania.                                                 |
+| `words`              | int        | ≥0                                                | Wersja finalna.                                                                                                                                                             |
+| `answer_accuracy`    | enum       | `good` `medium` `weak`                            | Trafność odpowiedzi w dialogu. Kotwice obserwowalne: `good` - trafia bez naprowadzania; `medium` - trafia po pytaniu naprowadzającym; `weak` - wymagała podania odpowiedzi. |
+| `initiative_count`   | int        | ≥0                                                | Liczba aktów inicjatywy autora.                                                                                                                                             |
+| `initiative_meta`    | enum       | `yes` `no`                                        | Czy któryś akt dotyczył procesu, nie treści akapitu.                                                                                                                        |
+| `initiative_notes`   | text       | proza PL                                          | Opis aktów. Średnik między pozycjami.                                                                                                                                       |
+| `question_type`      | multi-enum | `conceptual` `structural` `methodical` `rhythmic` | Typy pytań obecne w sesji, nie dominujący. Separator `+` bez spacji, kolejność jak w wyliczeniu.                                                                            |
+| `load_self`          | int        | 1-5                                               | Obciążenie poznawcze. Uzupełnia autor.                                                                                                                                      |
+| `understanding_self` | int        | 1-5                                               | Zrozumienie materiału. Uzupełnia autor.                                                                                                                                     |
+| `draft_quality_self` | int        | 1-5                                               | Jakość PIERWSZEJ WERSJI, nie finału. Finał zawsze jest dobry - po to są warstwy - więc jego ocena nic nie mierzy. Uzupełnia autor.                                          |
+
+Pola wspólne z `overhead-log`, definicja w `conventions`: `model`, `effort`, `section`,
+`usage_pct`, `notes`.
 
 ---
 
