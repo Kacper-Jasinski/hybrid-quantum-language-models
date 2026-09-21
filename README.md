@@ -2,6 +2,25 @@
 
 Master's thesis project by Kacper Jasiński, Warsaw School of Economics.
 
+## Zawartość
+
+- `experiments/results/` — dziewięćdziesiąt plików przebiegów, po jednym na przebieg uczenia
+- `analysis/derived_per_run.csv` — wielkości wyprowadzone z plików przebiegów
+- `analysis/analyze.py` — skrypt analityczny: trzydzieści dziewięć testów istotności
+  z korektą Holma w obrębie czterech grup hipotez
+- kod modeli i procedury uczenia
+
+## Zakres odtwarzalności
+
+Pliki przebiegów wraz ze skryptem analitycznym pozwalają odtworzyć wszystkie
+trzydzieści dziewięć testów oraz wartości podane w tabelach rozdziału trzeciego
+pracy.
+
+Historia tego repozytorium nie zachowała wersji kodu, która wygenerowała pliki
+przebiegów. Kod treningowy obecny w repozytorium pochodzi z wersji późniejszej
+i tamtych przebiegów nie odtwarza. Ograniczenie to jest opisane w podrozdziale
+3.1 pracy.
+
 ## Objective
 
 Comparison of a classical and a hybrid quantum-classical model for next-token prediction on a small-vocabulary dataset. The core research question: can hybrid LSTM+PQC (Parametric Quantum Circuit) models offer measurable advantages over purely classical LSTM models?
