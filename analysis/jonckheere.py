@@ -1,6 +1,4 @@
 # hybrid-quantum-language-models/analysis/jonckheere.py
-# Jonckheere-Terpstra trend test. SciPy has no implementation (checked in 1.17.1),
-# so this is a local one. Validated in test_jonckheere.py.
 
 from dataclasses import dataclass
 from typing import Literal, Sequence
