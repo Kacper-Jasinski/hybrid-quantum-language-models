@@ -216,3 +216,15 @@ __marimo__/
 # Temporary files
 data/raw
 data/processed
+# --- Wyjatki: material towarzyszacy pracy magisterskiej ---
+# Pliki przebiegow serii biezacej sa wersjonowane celowo: razem ze skryptem
+# analitycznym analysis/analyze.py pozwalaja odtworzyc wyniki rozdzialu
+# trzeciego pracy. Reguly ponizej odwracaja /experiments/ wylacznie dla tego
+# jednego katalogu i wylacznie dla plikow .json.
+# Punkty kontrolne (*.pt) oraz katalogi experiments/checkpoints,
+# experiments/10eq8l1 i experiments/results_3epochs_backup pozostaja poza
+# repozytorium.
+!/experiments/
+/experiments/*
+!/experiments/results/
+!/experiments/results/*.json

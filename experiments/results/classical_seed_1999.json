@@ -1,0 +1,98 @@
+{
+  "config": {
+    "run_id": "classical_seed_1999",
+    "seed": 1999,
+    "model_type": "classical",
+    "encoding_type": null,
+    "bottleneck_dim": null,
+    "epochs": 10,
+    "learning_rate": 0.0003,
+    "embedding_dim": 128,
+    "hidden_dim": 256,
+    "block_size": 32,
+    "batch_size": 16,
+    "num_layers_classical": 2,
+    "num_layers_quantum": 2,
+    "num_qubits": 8,
+    "quantum_device": "default.qubit",
+    "diff_method": null,
+    "dropout": 0.1,
+    "optimizer_name": "Adam",
+    "max_chars": 60000,
+    "train_split": 0.8,
+    "val_split": 0.1,
+    "test_split": 0.1,
+    "corpus_source": "https://wolnelektury.pl/media/book/txt/pan-tadeusz.txt",
+    "activation_before_quantum": null
+  },
+  "runtime": {
+    "pennylane_version": "0.44.1",
+    "pytorch_version": "2.11.0+cu128",
+    "python_version": "3.11.15",
+    "pytorch_device": "cuda",
+    "vocab_size": 94,
+    "num_train_sequences": 47968,
+    "num_val_sequences": 5968,
+    "num_test_sequences": 5968,
+    "total_parameters": 957790,
+    "quantum_parameters": 0,
+    "classical_parameters": 957790
+  },
+  "history": {
+    "train_loss": [
+      2.1948983196499667,
+      1.6072283232506313,
+      1.2450887760454372,
+      0.9600778369405732,
+      0.7537822351008753,
+      0.6183807787257405,
+      0.5337629921242266,
+      0.48074902395274816,
+      0.44704694394829914,
+      0.42354066570533605
+    ],
+    "val_loss": [
+      1.986125822041693,
+      1.9966205463971913,
+      2.195104518141248,
+      2.4585685122748164,
+      2.6842006790094657,
+      2.8834733966208654,
+      3.065901190601789,
+      3.2056041192113556,
+      3.31198587302548,
+      3.3958744779029417
+    ],
+    "epoch_times": [
+      14.578167200088501,
+      14.612534761428833,
+      14.992971658706665,
+      14.922342538833618,
+      14.78989291191101,
+      15.115819931030273,
+      14.843262195587158,
+      14.303600311279297,
+      14.176578998565674,
+      14.272021293640137
+    ],
+    "total_training_time_seconds": 146.60719180107117,
+    "best_val_loss": 1.986125822041693,
+    "best_epoch": 1,
+    "grad_norms": {},
+    "grad_details": {}
+  },
+  "circuit_metrics": {},
+  "test_metrics_best_epoch": {
+    "avg_loss": 2.0784964174751304,
+    "perplexity": 7.992443084716797,
+    "top1_acc": 0.39175079591152817,
+    "top5_acc": 0.7523510807640751
+  },
+  "test_metrics_final_epoch": {
+    "avg_loss": 3.556522102841743,
+    "perplexity": 35.041114807128906,
+    "top1_acc": 0.379278024463807,
+    "top5_acc": 0.7101834785522788
+  },
+  "num_parameters": 957790
+}
